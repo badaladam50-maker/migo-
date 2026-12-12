@@ -1,14 +1,11 @@
 
-document.addEventListener("DOMContentLoaded", () => {
-  const tabs = document.querySelectorAll("nav span");
+const tabs = document.querySelectorAll("nav span");
 
-  tabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const name = tab.querySelector("small").textContent;
-
-      alert("Раздел MIGO: " + name + "\nСкоро здесь появится полноценный экран!");
-    });
+tabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    tabs.forEach((item) => item.classList.remove("active"));
+    tab.classList.add("active");
   });
-
-  console.log("MIGO успешно запущен!");
 });
+
+console.log("MIGO запущен!");
