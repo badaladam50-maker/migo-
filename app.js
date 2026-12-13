@@ -346,6 +346,81 @@ document.querySelector("#create-group-submit").addEventListener("click", () => {
   openConversation(chatRow);
 });
 
+let activeFriendRow = null;
+
+document.querySelector("#profile-friends").addEventListener("click", () => {
+  openSecondaryScreen("screen-friends", "Друзья");
+});
+
+document.querySelector("#friends-back").addEventListener("click", () => openTab("profile"));
+
+document.querySelector("#friends-search").addEventListener("input", () => {
+  const query = document.querySelector("#friends-search").value.trim().toLocaleLowerCase("ru");
+  let visibleCount = 0;
+  document.querySelectorAll(".friend-profile-row").forEach((row) => {
+    const matches = row.textContent.toLocaleLowerCase("ru").includes(query);
+    row.classList.toggle("hidden", !matches);
+    if (matches) visibleCount += 1;
+  });
+  document.querySelector("#empty-friends-list").classList.toggle("hidden", visibleCount > 0);
+  document.querySelector("#friends-count").textContent = String(visibleCount);
+});
+
+function openFriendProfile(friendRow) {
+  activeFriendRow = friendRow;
+  const name = friendRow.dataset.friendName;
+  const initial = friendRow.dataset.friendInitial;
+  const avatarClass = friendRow.dataset.friendAvatar;
+  document.querySelector("#friend-profile-name").textContent = name;
+  document.querySelector("#friend-profile-title").textContent = name;
+  document.querySelector("#friend-profile-id").textContent = friendRow.dataset.friendIdText;
+
+  const avatar = document.querySelector("#friend-profile-avatar");
+  avatar.className = `avatar profile-large-avatar ${avatarClass}`;
+  avatar.textContent = initial;
+  openSecondaryScreen("screen-friend-profile", name);
+}
+
+document.querySelectorAll(".friend-profile-row").forEach((friendRow) => {
+  friendRow.addEventListener("click", () => openFriendProfile(friendRow));
+});
+
+document.querySelector("#friend-profile-back").addEventListener("click", () => {
+  openSecondaryScreen("screen-friends", "Друзья");
+});
+
+document.querySelector("#friend-message").addEventListener("click", () => {
+  if (!activeFriendRow) return;
+  const friendData = {
+    dataset: {
+      chatId: activeFriendRow.dataset.friendId,
+      chatName: activeFriendRow.dataset.friendName,
+      chatInitial: activeFriendRow.dataset.friendInitial,
+      chatAvatar: activeFriendRow.dataset.friendAvatar,
+    },
+  };
+  openConversation(ensureChatRow(friendData));
+});
+
+document.querySelector("#remove-friend").addEventListener("click", () => {
+  if (!activeFriendRow) return;
+  activeFriendRow.remove();
+  const remaining = document.querySelectorAll(".friend-profile-row").length;
+  document.querySelector("#friends-count").textContent = String(remaining);
+  activeFriendRow = null;
+  openSecondaryScreen("screen-friends", "Друзья");
+  showToast("Друг удалён локально. В реальном приложении это будет серверное действие.");
+});
+
+document.querySelectorAll(".accept-request, .decline-request").forEach((button) => {
+  button.addEventListener("click", () => {
+    button.closest(".request-card").remove();
+    showToast(button.classList.contains("accept-request")
+      ? "Демо-заявка принята локально."
+      : "Демо-заявка отклонена локально.");
+  });
+});
+
 document.querySelectorAll(".demo-action").forEach((button) => {
   button.addEventListener("click", () => showToast(`${button.dataset.demo} пока не подключено.`));
 });

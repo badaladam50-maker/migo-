@@ -7,7 +7,7 @@
   <meta name="description" content="MIGO — демонстрационный интерфейс мессенджера.">
   <title>MIGO — Чаты</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=7">
+  <link rel="stylesheet" href="./style.css?v=8">
 </head>
 <body>
   <div class="app-shell">
@@ -190,6 +190,79 @@
         </div>
       </section>
 
+      <section class="screen hidden" id="screen-friends" data-screen="friends" aria-labelledby="friends-title">
+        <header class="secondary-header">
+          <button class="back-button" id="friends-back" type="button" aria-label="Назад к профилю">‹</button>
+          <h1 id="friends-title">Друзья</h1>
+          <button class="header-action demo-action" type="button" aria-label="Добавить друга" data-demo="Добавление друга">＋</button>
+        </header>
+
+        <label class="search-field friend-search" for="friends-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="friends-search" type="search" placeholder="Имя или MIGO ID" autocomplete="off">
+        </label>
+
+        <div class="section-caption"><span>МОИ ДРУЗЬЯ</span><span id="friends-count">3</span></div>
+        <div class="friend-list" id="friends-list">
+          <button class="friend-row friend-profile-row" type="button" data-friend-id="alexander" data-friend-name="Александр" data-friend-initial="А" data-friend-avatar="avatar-blue" data-friend-id-text="@alexander_migo">
+            <span class="avatar avatar-blue">А</span>
+            <span class="row-copy"><strong>Александр</strong><small>@alexander_migo</small></span>
+            <span class="online-dot" aria-label="В сети"></span>
+          </button>
+          <button class="friend-row friend-profile-row" type="button" data-friend-id="maria" data-friend-name="Мария" data-friend-initial="М" data-friend-avatar="avatar-pink" data-friend-id-text="@maria_migo">
+            <span class="avatar avatar-pink">М</span>
+            <span class="row-copy"><strong>Мария</strong><small>@maria_migo</small></span>
+            <span class="online-dot" aria-label="В сети"></span>
+          </button>
+          <button class="friend-row friend-profile-row" type="button" data-friend-id="danil" data-friend-name="Даниил" data-friend-initial="Д" data-friend-avatar="avatar-green" data-friend-id-text="@danil_migo">
+            <span class="avatar avatar-green">Д</span>
+            <span class="row-copy"><strong>Даниил</strong><small>@danil_migo</small></span>
+          </button>
+        </div>
+
+        <div class="section-caption friends-subsection"><span>ЗАЯВКИ</span></div>
+        <div class="request-card">
+          <span class="avatar avatar-violet">К</span>
+          <span class="row-copy"><strong>Кира</strong><small>@kira_migo · демо-заявка</small></span>
+          <button class="request-action accept-request" type="button">Принять</button>
+          <button class="request-action decline-request" type="button" aria-label="Отклонить заявку">×</button>
+        </div>
+        <div class="empty-state hidden" id="empty-friends-list">
+          <span class="empty-icon" aria-hidden="true">⌕</span>
+          <strong>Друг не найден</strong>
+          <span>Попробуй другое имя или MIGO ID</span>
+        </div>
+      </section>
+
+      <section class="screen hidden" id="screen-friend-profile" data-screen="friend-profile" aria-labelledby="friend-profile-name">
+        <header class="secondary-header">
+          <button class="back-button" id="friend-profile-back" type="button" aria-label="Назад к друзьям">‹</button>
+          <h1 id="friend-profile-name">Профиль друга</h1>
+        </header>
+        <div class="friend-profile-card">
+          <span class="avatar profile-large-avatar avatar-blue" id="friend-profile-avatar">А</span>
+          <h2 id="friend-profile-title">Александр</h2>
+          <p id="friend-profile-id">@alexander_migo</p>
+          <span class="profile-status"><i></i> В сети · демо</span>
+        </div>
+        <div class="friend-action-grid">
+          <button class="friend-action-button" id="friend-message" type="button"><span aria-hidden="true">▤</span><small>Написать</small></button>
+          <button class="friend-action-button demo-action" type="button" data-demo="Голосовой звонок"><span aria-hidden="true">☎</span><small>Позвонить</small></button>
+          <button class="friend-action-button demo-action" type="button" data-demo="Видеозвонок"><span aria-hidden="true">▣</span><small>Видео</small></button>
+        </div>
+        <div class="friend-profile-options">
+          <button class="list-row demo-action" type="button" data-demo="Подарки друга">
+            <span class="row-icon gift-icon" aria-hidden="true">✧</span>
+            <span class="row-copy"><strong>Подарки</strong><small>Коллекция доступна в демо-режиме</small></span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="list-row" id="remove-friend" type="button">
+            <span class="row-icon remove-friend-icon" aria-hidden="true">×</span>
+            <span class="row-copy"><strong>Удалить из друзей</strong><small>Локальное демонстрационное действие</small></span>
+          </button>
+        </div>
+      </section>
+
       <section class="screen hidden" id="screen-calls" data-screen="calls" aria-labelledby="calls-title">
         <div class="page-heading">
           <div>
@@ -243,7 +316,7 @@
             <span class="row-copy"><strong>Моя коллекция</strong><small>Подарки и цифровые предметы</small></span>
             <span class="chevron" aria-hidden="true">›</span>
           </button>
-          <button class="list-row demo-action" type="button" data-demo="Список друзей">
+          <button class="list-row" id="profile-friends" type="button">
             <span class="row-icon friends-icon" aria-hidden="true">♧</span>
             <span class="row-copy"><strong>Друзья</strong><small>Поиск и управление контактами</small></span>
             <span class="chevron" aria-hidden="true">›</span>
@@ -329,6 +402,6 @@
   </div>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-  <script src="./app.js?v=7"></script>
+  <script src="./app.js?v=8"></script>
 </body>
 </html>

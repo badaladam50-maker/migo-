@@ -683,7 +683,9 @@ body.secondary-screen .app-shell {
 }
 
 body.secondary-screen #screen-new-chat,
-body.secondary-screen #screen-create-group {
+body.secondary-screen #screen-create-group,
+body.secondary-screen #screen-friends,
+body.secondary-screen #screen-friend-profile {
   width: 100%;
   min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   background: var(--black);
@@ -790,6 +792,128 @@ body.secondary-screen .bottom-nav {
 .friend-row .online-dot {
   align-self: center;
   margin: 0;
+}
+
+.header-action {
+  width: 38px;
+  height: 38px;
+  margin-left: auto;
+  border: 1px solid #18334c;
+  border-radius: 13px;
+  background: #102033;
+  color: #92c9ff;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.friends-subsection {
+  margin-top: 25px;
+}
+
+.request-card {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--card);
+}
+
+.request-action {
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #1a1a1a;
+  color: #d2d2d6;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.accept-request {
+  min-width: 58px;
+  border-color: #1b527f;
+  background: #123553;
+  color: #9ed1ff;
+}
+
+.decline-request {
+  width: 34px;
+  font-size: 16px;
+}
+
+.friend-profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 14px 0 18px;
+  padding: 23px 15px 18px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 50% 0, #122337 0, #0b0b0b 62%);
+  text-align: center;
+}
+
+.profile-large-avatar {
+  width: 82px;
+  height: 82px;
+  flex-basis: 82px;
+  border: 3px solid #202a35;
+  border-radius: 28px;
+  font-size: 34px;
+}
+
+.friend-profile-card h2 {
+  margin: 14px 0 5px;
+  font-size: 18px;
+}
+
+.friend-profile-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.friend-profile-card .profile-status {
+  margin-top: 12px;
+}
+
+.friend-action-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.friend-action-button {
+  min-height: 66px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: #99caf3;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.friend-action-button small {
+  color: #b8b8be;
+  font-size: 10px;
+}
+
+.friend-profile-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.remove-friend-icon {
+  color: #ff7777;
 }
 
 .group-avatar-row {
