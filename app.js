@@ -97,7 +97,9 @@ function openConversation(chatRow) {
   activeChatId = chatRow.dataset.chatId;
   document.querySelector("#conversation-name").textContent = chatRow.dataset.chatName;
   document.querySelector("#conversation-status").textContent =
-    activeChatId === "team" ? "Групповой чат · демо" : "В сети · демо";
+    activeChatId === "team" || activeChatId.startsWith("group-")
+      ? "Групповой чат · демо"
+      : "В сети · демо";
 
   const avatar = document.querySelector("#conversation-avatar");
   avatar.classList.remove("avatar-blue", "avatar-violet");
@@ -259,7 +261,86 @@ document.querySelectorAll(".friend-row").forEach((friendRow) => {
 });
 
 document.querySelector("#create-group").addEventListener("click", () => {
-  showToast("Создание группы пока не подключено.");
+  openSecondaryScreen("screen-create-group", "Новая группа");
+});
+
+document.querySelector("#create-group-back").addEventListener("click", () => {
+  openSecondaryScreen("screen-new-chat", "Новое сообщение");
+});
+
+function updateGroupSelection() {
+  const selectedRows = document.querySelectorAll(".group-member-row[aria-pressed=\"true\"]");
+  const groupName = document.querySelector("#group-name").value.trim();
+  document.querySelector("#selected-count").textContent = `Выбрано: ${selectedRows.length}`;
+
+  const canCreate = selectedRows.length > 0 && groupName.length > 0;
+  document.querySelector("#create-group-submit").disabled = !canCreate;
+  document.querySelector("#group-validation").textContent = canCreate
+    ? "Группа готова к созданию"
+    : "Введите название и выберите хотя бы одного участника";
+}
+
+document.querySelectorAll(".group-member-row").forEach((memberRow) => {
+  memberRow.addEventListener("click", () => {
+    const isSelected = memberRow.getAttribute("aria-pressed") === "true";
+    memberRow.setAttribute("aria-pressed", String(!isSelected));
+    updateGroupSelection();
+  });
+});
+
+document.querySelector("#group-name").addEventListener("input", updateGroupSelection);
+
+document.querySelector("#group-avatar").addEventListener("click", () => {
+  showToast("Добавление аватара группы пока не подключено.");
+});
+
+document.querySelector("#create-group-submit").addEventListener("click", () => {
+  const selectedRows = document.querySelectorAll(".group-member-row[aria-pressed=\"true\"]");
+  const groupName = document.querySelector("#group-name").value.trim();
+  if (selectedRows.length === 0 || !groupName) return;
+
+  const groupId = `group-${Date.now()}`;
+  const chatRow = document.createElement("button");
+  chatRow.className = "chat-row";
+  chatRow.type = "button";
+  chatRow.dataset.chatId = groupId;
+  chatRow.dataset.chatName = groupName;
+  chatRow.dataset.chatInitial = "G";
+  chatRow.dataset.chatAvatar = "avatar-violet";
+
+  const avatar = document.createElement("span");
+  avatar.className = "avatar avatar-violet";
+  avatar.textContent = "G";
+  const copy = document.createElement("span");
+  copy.className = "chat-copy";
+  const title = document.createElement("span");
+  title.className = "chat-title";
+  const name = document.createElement("strong");
+  name.textContent = groupName;
+  const time = document.createElement("time");
+  time.textContent = "Сейчас";
+  title.append(name, time);
+  const preview = document.createElement("span");
+  preview.className = "chat-preview";
+  const previewText = document.createElement("span");
+  previewText.textContent = `Группа создана · ${selectedRows.length} участ.`;
+  preview.append(previewText);
+  copy.append(title, preview);
+  chatRow.append(avatar, copy);
+  document.querySelector("#chat-list").prepend(chatRow);
+  chatRow.addEventListener("click", () => openConversation(chatRow));
+
+  messagesByChat[groupId] = [
+    { from: "them", text: `Группа «${groupName}» создана`, time: "Сейчас" },
+  ];
+  chatRows = document.querySelectorAll(".chat-row");
+
+  document.querySelector("#group-name").value = "";
+  document.querySelectorAll(".group-member-row").forEach((row) => {
+    row.setAttribute("aria-pressed", "false");
+  });
+  updateGroupSelection();
+  openConversation(chatRow);
 });
 
 document.querySelectorAll(".demo-action").forEach((button) => {

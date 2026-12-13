@@ -779,6 +779,128 @@ body.secondary-screen .bottom-nav {
   margin: 0;
 }
 
+.group-avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 24px;
+}
+
+.group-avatar-button {
+  width: 66px;
+  height: 66px;
+  flex: 0 0 66px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #3a4b5a;
+  border-radius: 22px;
+  background: #0b1218;
+  color: #91c9f9;
+  cursor: pointer;
+  font-size: 24px;
+}
+
+.group-name-field {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #85858d;
+  font-size: 10px;
+}
+
+.group-name-field input {
+  width: 100%;
+  height: 43px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  outline: 0;
+  background: var(--card);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.group-name-field input:focus {
+  border-color: #31597c;
+}
+
+.group-member-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.group-member-row {
+  width: 100%;
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--card);
+  text-align: left;
+  cursor: pointer;
+}
+
+.group-member-row[aria-pressed="true"] {
+  border-color: #286ca7;
+  background: #0d1924;
+}
+
+.member-check {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border: 1px solid #484850;
+  border-radius: 8px;
+  background: #151515;
+}
+
+.group-member-row[aria-pressed="true"] .member-check {
+  border-color: var(--blue);
+  background: var(--blue);
+  box-shadow: inset 0 0 0 5px var(--blue);
+}
+
+.group-member-row[aria-pressed="true"] .member-check::after {
+  content: "✓";
+  display: block;
+  color: white;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.create-group-submit {
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--blue);
+  color: white;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.create-group-submit:disabled {
+  background: #1b1b1b;
+  color: #686870;
+  cursor: default;
+}
+
+.group-validation {
+  margin: 10px 0 0;
+  color: #777780;
+  font-size: 10px;
+  text-align: center;
+}
+
 body.in-conversation .topbar,
 body.in-conversation .bottom-nav {
   display: none;

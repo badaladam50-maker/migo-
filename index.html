@@ -7,7 +7,7 @@
   <meta name="description" content="MIGO — демонстрационный интерфейс мессенджера.">
   <title>MIGO — Чаты</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=4">
+  <link rel="stylesheet" href="./style.css?v=5">
 </head>
 <body>
   <div class="app-shell">
@@ -108,6 +108,47 @@
           <strong>Пользователь не найден</strong>
           <span>Попробуй изменить имя или MIGO ID</span>
         </div>
+      </section>
+
+      <section class="screen hidden" id="screen-create-group" data-screen="create-group" aria-labelledby="create-group-title">
+        <header class="secondary-header">
+          <button class="back-button" id="create-group-back" type="button" aria-label="Назад к новому сообщению">‹</button>
+          <h1 id="create-group-title">Новая группа</h1>
+        </header>
+
+        <div class="group-avatar-row">
+          <button class="group-avatar-button" id="group-avatar" type="button" aria-label="Добавить аватар группы">
+            <span aria-hidden="true">＋</span>
+          </button>
+          <label class="group-name-field">
+            <span>Название группы</span>
+            <input id="group-name" type="text" maxlength="40" placeholder="Например, Друзья MIGO" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="section-caption"><span>УЧАСТНИКИ</span><span id="selected-count">Выбрано: 0</span></div>
+        <div class="group-member-list" id="group-member-list">
+          <button class="group-member-row" type="button" data-member-id="maria" data-member-name="Мария" data-member-initial="М" data-member-avatar="avatar-pink" aria-pressed="false">
+            <span class="avatar avatar-pink">М</span>
+            <span class="row-copy"><strong>Мария</strong><small>@maria_migo</small></span>
+            <span class="member-check" aria-hidden="true"></span>
+          </button>
+          <button class="group-member-row" type="button" data-member-id="danil" data-member-name="Даниил" data-member-initial="Д" data-member-avatar="avatar-green" aria-pressed="false">
+            <span class="avatar avatar-green">Д</span>
+            <span class="row-copy"><strong>Даниил</strong><small>@danil_migo</small></span>
+            <span class="member-check" aria-hidden="true"></span>
+          </button>
+          <button class="group-member-row" type="button" data-member-id="alexander" data-member-name="Александр" data-member-initial="А" data-member-avatar="avatar-blue" aria-pressed="false">
+            <span class="avatar avatar-blue">А</span>
+            <span class="row-copy"><strong>Александр</strong><small>@alexander_migo</small></span>
+            <span class="member-check" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <button class="create-group-submit" id="create-group-submit" type="button" disabled>
+          Создать группу
+        </button>
+        <p class="group-validation" id="group-validation">Введите название и выберите хотя бы одного участника</p>
       </section>
 
       <section class="screen conversation-view hidden" id="screen-conversation" data-screen="conversation" aria-label="Переписка">
@@ -288,6 +329,6 @@
   </div>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-  <script src="./app.js?v=4"></script>
+  <script src="./app.js?v=5"></script>
 </body>
 </html>
