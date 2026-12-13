@@ -15,6 +15,14 @@ const defaultProfile = {
   status: "Рад знакомству",
   avatar: null,
 };
+const notificationStorageKey = "migo-demo-notifications";
+const defaultNotificationPreferences = {
+  messages: true,
+  calls: true,
+  groups: true,
+  sounds: true,
+  preview: true,
+};
 const tabTitles = {
   settings: "Настройки",
   calls: "Звонки",
@@ -37,6 +45,7 @@ let toastTimeout;
 let activeChatId = null;
 let profileData = { ...defaultProfile };
 let pendingAvatar = null;
+let notificationPreferences = { ...defaultNotificationPreferences };
 
 function showToast(message) {
   window.clearTimeout(toastTimeout);
@@ -79,8 +88,36 @@ function loadProfile() {
   }
 }
 
+function loadNotificationPreferences() {
+  try {
+    const savedPreferences = localStorage.getItem(notificationStorageKey);
+    if (!savedPreferences) return;
+
+    const parsed = JSON.parse(savedPreferences);
+    if (!parsed || typeof parsed !== "object") throw new Error("Настройки уведомлений имеют неверный формат.");
+    notificationPreferences = Object.fromEntries(
+      Object.keys(defaultNotificationPreferences).map((key) => [
+        key,
+        typeof parsed[key] === "boolean" ? parsed[key] : defaultNotificationPreferences[key],
+      ]),
+    );
+  } catch (error) {
+    console.error("Не удалось загрузить локальные настройки уведомлений:", error);
+    showToast("Не удалось загрузить настройки уведомлений. Используются начальные значения.");
+  }
+}
+
 loadProfile();
+loadNotificationPreferences();
 applyProfile();
+
+function syncNotificationSwitches() {
+  document.querySelectorAll(".setting-switch").forEach((button) => {
+    button.setAttribute("aria-checked", String(notificationPreferences[button.dataset.notificationSetting]));
+  });
+}
+
+syncNotificationSwitches();
 
 function openTab(tabName) {
   document.body.classList.remove("in-conversation");
@@ -631,6 +668,34 @@ document.querySelector("#profile-edit-form").addEventListener("submit", (event) 
   applyProfile();
   openTab("profile");
   showToast("Профиль сохранён на этом устройстве.");
+});
+
+document.querySelector("#settings-notifications").addEventListener("click", () => {
+  openSecondaryScreen("screen-notifications", "Уведомления");
+});
+
+document.querySelector("#notifications-back").addEventListener("click", () => openTab("settings"));
+
+document.querySelectorAll(".setting-switch").forEach((button) => {
+  button.addEventListener("click", () => {
+    const preference = button.dataset.notificationSetting;
+    notificationPreferences[preference] = !notificationPreferences[preference];
+    button.setAttribute("aria-checked", String(notificationPreferences[preference]));
+
+    try {
+      localStorage.setItem(notificationStorageKey, JSON.stringify(notificationPreferences));
+    } catch (error) {
+      console.error("Не удалось сохранить локальные настройки уведомлений:", error);
+      showToast("Переключатель изменён, но браузер не смог сохранить настройку.");
+      return;
+    }
+
+    showToast("Настройка сохранена на этом устройстве.");
+  });
+});
+
+document.querySelector("#notification-permission").addEventListener("click", () => {
+  showToast("Push-уведомления пока не подключены. Разрешение iPhone не запрашивалось.");
 });
 
 document.querySelector("#profile-friends").addEventListener("click", () => {

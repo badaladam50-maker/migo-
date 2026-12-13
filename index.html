@@ -7,7 +7,7 @@
   <meta name="description" content="MIGO — демонстрационный интерфейс мессенджера.">
   <title>MIGO — Чаты</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=12">
+  <link rel="stylesheet" href="./style.css?v=13">
 </head>
 <body>
   <div class="app-shell">
@@ -471,7 +471,7 @@
         <div class="settings-group">
           <p class="group-title">ПРИЛОЖЕНИЕ</p>
           <div class="card-list">
-            <button class="list-row demo-action" type="button" data-demo="Настройки уведомлений">
+            <button class="list-row" id="settings-notifications" type="button">
               <span class="row-icon notifications-icon" aria-hidden="true">♢</span>
               <span class="row-copy"><strong>Уведомления</strong><small>Сообщения, звонки и звуки</small></span>
               <span class="chevron" aria-hidden="true">›</span>
@@ -495,6 +495,55 @@
         </div>
         <p class="settings-footnote">Демонстрационный интерфейс · данные аккаунта не подключены</p>
       </section>
+
+      <section class="screen hidden" id="screen-notifications" data-screen="notifications" aria-labelledby="notifications-title">
+        <header class="secondary-header">
+          <button class="back-button" id="notifications-back" type="button" aria-label="Назад к настройкам">‹</button>
+          <h1 id="notifications-title">Уведомления</h1>
+        </header>
+        <div class="call-demo-banner">
+          <strong>Локальные настройки демо</strong>
+          <span>Переключатели сохраняются в этом браузере. Push-уведомления пока не отправляются.</span>
+        </div>
+        <div class="section-caption"><span>ТИПЫ УВЕДОМЛЕНИЙ</span></div>
+        <div class="card-list notification-settings">
+          <div class="list-row notification-row">
+            <span class="row-copy"><strong>Сообщения</strong><small>Новые личные сообщения</small></span>
+            <button class="setting-switch" type="button" role="switch" aria-checked="true" data-notification-setting="messages" aria-label="Уведомления о сообщениях">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+          <div class="list-row notification-row">
+            <span class="row-copy"><strong>Звонки</strong><small>Входящие звонки</small></span>
+            <button class="setting-switch" type="button" role="switch" aria-checked="true" data-notification-setting="calls" aria-label="Уведомления о звонках">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+          <div class="list-row notification-row">
+            <span class="row-copy"><strong>Группы</strong><small>Новые события в группах</small></span>
+            <button class="setting-switch" type="button" role="switch" aria-checked="true" data-notification-setting="groups" aria-label="Уведомления о группах">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+          <div class="list-row notification-row">
+            <span class="row-copy"><strong>Звуки</strong><small>Звуки внутри приложения</small></span>
+            <button class="setting-switch" type="button" role="switch" aria-checked="true" data-notification-setting="sounds" aria-label="Звуки уведомлений">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+          <div class="list-row notification-row">
+            <span class="row-copy"><strong>Предпросмотр</strong><small>Показывать текст сообщения</small></span>
+            <button class="setting-switch" type="button" role="switch" aria-checked="true" data-notification-setting="preview" aria-label="Предпросмотр сообщений">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+        <button class="list-row notification-permission" id="notification-permission" type="button">
+          <span class="row-icon notifications-icon" aria-hidden="true">♢</span>
+          <span class="row-copy"><strong>Уведомления iPhone</strong><small>Системные push-уведомления ещё не подключены</small></span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </button>
+      </section>
     </main>
 
     <nav class="bottom-nav" aria-label="Основная навигация">
@@ -514,6 +563,6 @@
   </div>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-  <script src="./app.js?v=12"></script>
+  <script src="./app.js?v=13"></script>
 </body>
 </html>
