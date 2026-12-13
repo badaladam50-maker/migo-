@@ -18,6 +18,9 @@ const defaultProfile = {
 const notificationStorageKey = "migo-demo-notifications";
 const settingsStorageKey = "migo-demo-settings";
 const marketStorageKey = "migo-demo-market";
+const conversationsStorageKey = "migo-demo-conversations";
+const maxDemoMessagesPerChat = 30;
+const maxDemoMessageLength = 1000;
 const marketItems = [
   { id: "stardust", name: "Пыльца звёзд", emoji: "🌟", rarity: "Обычный", rarityKey: "common", price: 50, description: "Небольшой осколок звёздной пыли для твоей демо-коллекции." },
   { id: "nebula-cat", name: "Кот из туманности", emoji: "🐈‍⬛", rarity: "Редкий", rarityKey: "rare", price: 80, description: "Любопытный обитатель далёкой туманности. Любит тихие ночи и яркие созвездия." },
@@ -59,7 +62,7 @@ const tabTitles = {
   chats: "Чаты",
   profile: "Профиль",
 };
-const messagesByChat = {
+let messagesByChat = {
   alexander: [
     { from: "them", text: "Привет! Как дела?", time: "12:40" },
     { from: "me", text: "Привет! Всё хорошо 😊", time: "12:41" },
@@ -79,6 +82,7 @@ let notificationPreferences = { ...defaultNotificationPreferences };
 let privacyPreferences = { ...defaultPrivacyPreferences };
 let appearancePreferences = { ...defaultAppearancePreferences };
 let blockedDemoUsers = [];
+let savedChats = [];
 let marketState = {
   stars: defaultMarketState.stars,
   nfts: [],
@@ -240,6 +244,82 @@ function loadMarketState() {
   }
 }
 
+function loadDemoConversations() {
+  try {
+    const savedState = localStorage.getItem(conversationsStorageKey);
+    if (!savedState) return;
+    const parsed = JSON.parse(savedState);
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.chats)
+      || !parsed.messages || typeof parsed.messages !== "object" || Array.isArray(parsed.messages)) {
+      throw new Error("Сохранённые демо-чаты имеют неверный формат.");
+    }
+
+    const allowedAvatars = ["avatar-blue", "avatar-violet", "avatar-pink", "avatar-green"];
+    const seenIds = new Set();
+    savedChats = parsed.chats.filter((chat) => {
+      if (!chat || typeof chat.id !== "string" || !/^[a-z0-9-]{1,64}$/.test(chat.id)) return false;
+      if (seenIds.has(chat.id) || !["direct", "group"].includes(chat.type)) return false;
+      if (typeof chat.name !== "string" || !chat.name.trim() || typeof chat.initial !== "string") return false;
+      if (!allowedAvatars.includes(chat.avatar)) return false;
+      if (chat.type === "group" && !chat.id.startsWith("group-")) return false;
+      if (chat.type === "direct" && !["maria", "danil"].includes(chat.id)) return false;
+      seenIds.add(chat.id);
+      return true;
+    }).map((chat) => ({
+      id: chat.id,
+      type: chat.type,
+      name: chat.name.trim().slice(0, 40),
+      initial: Array.from(chat.initial)[0]?.slice(0, 2) || "M",
+      avatar: chat.avatar,
+      memberNames: Array.isArray(chat.memberNames)
+        ? chat.memberNames.filter((name) => typeof name === "string").slice(0, 10).map((name) => name.slice(0, 40))
+        : [],
+    }));
+
+    const allowedMessageIds = new Set([...Object.keys(messagesByChat), ...savedChats.map((chat) => chat.id)]);
+    Object.entries(parsed.messages).forEach(([chatId, messages]) => {
+      if (!allowedMessageIds.has(chatId) || !Array.isArray(messages)) return;
+      messagesByChat[chatId] = messages
+        .filter((message) => message && ["me", "them"].includes(message.from)
+          && typeof message.text === "string" && typeof message.time === "string")
+        .slice(-maxDemoMessagesPerChat)
+        .map((message) => ({
+          from: message.from,
+          text: message.text.slice(0, maxDemoMessageLength),
+          time: message.time.slice(0, 30),
+        }));
+    });
+  } catch (error) {
+    console.error("Не удалось загрузить локальные демо-чаты:", error);
+    showToast("Не удалось загрузить историю демо-чатов. Показаны начальные данные.");
+  }
+}
+
+function saveDemoConversations(nextChats, nextMessages) {
+  const storedMessages = Object.fromEntries(
+    Object.entries(nextMessages).map(([chatId, messages]) => [
+      chatId,
+      messages.slice(-maxDemoMessagesPerChat).map((message) => ({
+        ...message,
+        text: message.text.slice(0, maxDemoMessageLength),
+      })),
+    ]),
+  );
+  try {
+    localStorage.setItem(conversationsStorageKey, JSON.stringify({
+      chats: nextChats,
+      messages: storedMessages,
+    }));
+    savedChats = nextChats;
+    messagesByChat = storedMessages;
+    return true;
+  } catch (error) {
+    console.error("Не удалось сохранить локальные демо-чаты:", error);
+    showToast("Браузер не смог сохранить изменения чата. История не обновлена.");
+    return false;
+  }
+}
+
 function saveMarketState(nextState) {
   try {
     localStorage.setItem(marketStorageKey, JSON.stringify(nextState));
@@ -366,6 +446,7 @@ loadProfile();
 loadNotificationPreferences();
 loadLocalSettings();
 loadMarketState();
+loadDemoConversations();
 applyProfile();
 applyAppearancePreferences();
 
@@ -406,7 +487,7 @@ function renderMessages(chatId) {
   dateLabel.textContent = chatId === "team" ? "Недавно" : "Сегодня";
   messageHistory.append(dateLabel);
 
-  messagesByChat[chatId].forEach((message) => {
+  (messagesByChat[chatId] || []).forEach((message) => {
     const bubble = document.createElement("article");
     bubble.className = `message ${message.from === "me" ? "message-outgoing" : "message-incoming"}`;
 
@@ -434,6 +515,11 @@ function renderMessages(chatId) {
   messageHistory.scrollTop = messageHistory.scrollHeight;
 }
 
+function getLatestMessage(chatId) {
+  const chatMessages = messagesByChat[chatId] || [];
+  return chatMessages[chatMessages.length - 1];
+}
+
 function openConversation(chatRow) {
   activeChatId = chatRow.dataset.chatId;
   document.querySelector("#conversation-name").textContent = chatRow.dataset.chatName;
@@ -456,18 +542,85 @@ function openConversation(chatRow) {
   window.scrollTo({ top: 0 });
 }
 
+function createChatRow(chat) {
+  const chatRow = document.createElement("button");
+  chatRow.className = "chat-row";
+  chatRow.type = "button";
+  chatRow.dataset.chatId = chat.id;
+  chatRow.dataset.chatName = chat.name;
+  chatRow.dataset.chatInitial = chat.initial;
+  chatRow.dataset.chatAvatar = chat.avatar;
+
+  const avatar = document.createElement("span");
+  avatar.className = `avatar ${chat.avatar}`;
+  avatar.textContent = chat.initial;
+  const copy = document.createElement("span");
+  copy.className = "chat-copy";
+  const title = document.createElement("span");
+  title.className = "chat-title";
+  const name = document.createElement("strong");
+  name.textContent = chat.name;
+  const time = document.createElement("time");
+  const preview = document.createElement("span");
+  preview.className = "chat-preview";
+  const previewText = document.createElement("span");
+  const latestMessage = getLatestMessage(chat.id);
+  time.textContent = latestMessage?.time || "Сейчас";
+  previewText.textContent = latestMessage?.text
+    || (chat.type === "group" ? `Группа · ${chat.memberNames.length} участ.` : "Новый чат");
+  title.append(name, time);
+  preview.append(previewText);
+  copy.append(title, preview);
+  chatRow.append(avatar, copy);
+  chatRow.addEventListener("click", () => openConversation(chatRow));
+  return chatRow;
+}
+
+function restoreSavedChats() {
+  const chatList = document.querySelector("#chat-list");
+  savedChats.forEach((chat) => {
+    if (!messagesByChat[chat.id]) {
+      messagesByChat[chat.id] = [{
+        from: "them",
+        text: chat.type === "group" ? `Группа «${chat.name}» создана` : "Начните новую переписку",
+        time: "Сейчас",
+      }];
+    }
+    if (!chatList.querySelector(`[data-chat-id="${chat.id}"]`)) {
+      chatList.prepend(createChatRow(chat));
+    }
+  });
+  chatList.querySelectorAll(".chat-row").forEach((row) => {
+    const latestMessage = getLatestMessage(row.dataset.chatId);
+    if (!latestMessage) return;
+    row.querySelector(".chat-preview > span:first-child").textContent = latestMessage.text;
+    row.querySelector(".chat-title time").textContent = latestMessage.time;
+  });
+  chatRows = document.querySelectorAll(".chat-row");
+}
+
 function sendDemoMessage(event) {
   event.preventDefault();
   const text = messageInput.value.trim();
   if (!text || !activeChatId) return;
+  if (text.length > maxDemoMessageLength) {
+    showToast(`Сообщение не может быть длиннее ${maxDemoMessageLength} символов.`);
+    return;
+  }
 
   const now = new Date();
   const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-  messagesByChat[activeChatId].push({ from: "me", text, time });
+  const nextMessages = {
+    ...messagesByChat,
+    [activeChatId]: [...(messagesByChat[activeChatId] || []), { from: "me", text, time }],
+  };
+  if (!saveDemoConversations(savedChats, nextMessages)) return;
+
   renderMessages(activeChatId);
   messageInput.value = "";
 
   const activeRow = document.querySelector(`[data-chat-id="${activeChatId}"]`);
+  if (!activeRow) return;
   activeRow.querySelector(".chat-preview > span:first-child").textContent = text;
   activeRow.querySelector(".chat-title time").textContent = time;
 }
@@ -488,40 +641,25 @@ function ensureChatRow(friendRow) {
   let chatRow = document.querySelector(`#chat-list [data-chat-id="${friendRow.dataset.chatId}"]`);
   if (chatRow) return chatRow;
 
-  chatRow = document.createElement("button");
-  chatRow.className = "chat-row";
-  chatRow.type = "button";
-  chatRow.dataset.chatId = friendRow.dataset.chatId;
-  chatRow.dataset.chatName = friendRow.dataset.chatName;
-  chatRow.dataset.chatInitial = friendRow.dataset.chatInitial;
-  chatRow.dataset.chatAvatar = friendRow.dataset.chatAvatar;
+  const chat = {
+    id: friendRow.dataset.chatId,
+    type: "direct",
+    name: friendRow.dataset.chatName,
+    initial: friendRow.dataset.chatInitial,
+    avatar: friendRow.dataset.chatAvatar,
+    memberNames: [],
+  };
+  const nextChats = [...savedChats, chat];
+  const nextMessages = {
+    ...messagesByChat,
+    [chat.id]: [
+      { from: "them", text: "Начните новую переписку", time: "Сейчас" },
+    ],
+  };
+  if (!saveDemoConversations(nextChats, nextMessages)) return null;
 
-  const avatar = document.createElement("span");
-  avatar.className = `avatar ${friendRow.dataset.chatAvatar}`;
-  avatar.textContent = friendRow.dataset.chatInitial;
-
-  const copy = document.createElement("span");
-  copy.className = "chat-copy";
-  const title = document.createElement("span");
-  title.className = "chat-title";
-  const name = document.createElement("strong");
-  name.textContent = friendRow.dataset.chatName;
-  const time = document.createElement("time");
-  time.textContent = "Сейчас";
-  title.append(name, time);
-  const preview = document.createElement("span");
-  preview.className = "chat-preview";
-  const previewText = document.createElement("span");
-  previewText.textContent = "Новый чат";
-  preview.append(previewText);
-  copy.append(title, preview);
-
-  chatRow.append(avatar, copy);
+  chatRow = createChatRow(chat);
   document.querySelector("#chat-list").prepend(chatRow);
-  chatRow.addEventListener("click", () => openConversation(chatRow));
-  messagesByChat[friendRow.dataset.chatId] = [
-    { from: "them", text: "Начните новую переписку", time: "Сейчас" },
-  ];
   chatRows = document.querySelectorAll(".chat-row");
   return chatRow;
 }
@@ -564,6 +702,8 @@ function currentConversationContact() {
     avatar: colorClass,
   };
 }
+
+restoreSavedChats();
 
 navButtons.forEach((button) => {
   button.addEventListener("click", () => openTab(button.dataset.tab));
@@ -752,7 +892,7 @@ document.querySelector("#friend-search").addEventListener("input", () => {
 document.querySelectorAll(".friend-row").forEach((friendRow) => {
   friendRow.addEventListener("click", () => {
     const chatRow = ensureChatRow(friendRow);
-    openConversation(chatRow);
+    if (chatRow) openConversation(chatRow);
   });
 });
 
@@ -795,40 +935,26 @@ document.querySelector("#create-group-submit").addEventListener("click", () => {
   const groupName = document.querySelector("#group-name").value.trim();
   if (selectedRows.length === 0 || !groupName) return;
 
-  const groupId = `group-${Date.now()}`;
-  const chatRow = document.createElement("button");
-  chatRow.className = "chat-row";
-  chatRow.type = "button";
-  chatRow.dataset.chatId = groupId;
-  chatRow.dataset.chatName = groupName;
-  chatRow.dataset.chatInitial = "G";
-  chatRow.dataset.chatAvatar = "avatar-violet";
-
-  const avatar = document.createElement("span");
-  avatar.className = "avatar avatar-violet";
-  avatar.textContent = "G";
-  const copy = document.createElement("span");
-  copy.className = "chat-copy";
-  const title = document.createElement("span");
-  title.className = "chat-title";
-  const name = document.createElement("strong");
-  name.textContent = groupName;
-  const time = document.createElement("time");
-  time.textContent = "Сейчас";
-  title.append(name, time);
-  const preview = document.createElement("span");
-  preview.className = "chat-preview";
-  const previewText = document.createElement("span");
-  previewText.textContent = `Группа создана · ${selectedRows.length} участ.`;
-  preview.append(previewText);
-  copy.append(title, preview);
-  chatRow.append(avatar, copy);
-  document.querySelector("#chat-list").prepend(chatRow);
-  chatRow.addEventListener("click", () => openConversation(chatRow));
-
-  messagesByChat[groupId] = [
+  const memberNames = [...selectedRows].map((row) => row.dataset.memberName);
+  const group = {
+    id: `group-${Date.now()}-${savedChats.length + 1}`,
+    type: "group",
+    name: groupName,
+    initial: "G",
+    avatar: "avatar-violet",
+    memberNames,
+  };
+  const nextChats = [...savedChats, group];
+  const nextMessages = {
+    ...messagesByChat,
+    [group.id]: [
     { from: "them", text: `Группа «${groupName}» создана`, time: "Сейчас" },
-  ];
+    ],
+  };
+  if (!saveDemoConversations(nextChats, nextMessages)) return;
+
+  const chatRow = createChatRow(group);
+  document.querySelector("#chat-list").prepend(chatRow);
   chatRows = document.querySelectorAll(".chat-row");
 
   document.querySelector("#group-name").value = "";

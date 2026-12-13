@@ -7,7 +7,7 @@
   <meta name="description" content="MIGO — демонстрационный интерфейс мессенджера.">
   <title>MIGO — Чаты</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=15">
+  <link rel="stylesheet" href="./style.css?v=16">
 </head>
 <body>
   <div class="app-shell">
@@ -183,7 +183,7 @@
           </div>
           <form class="message-composer" id="message-form">
             <button class="composer-button" id="attachment-toggle" type="button" aria-label="Вложения" aria-controls="attachment-menu" aria-expanded="false" title="Вложения">＋</button>
-            <input id="message-input" type="text" placeholder="Написать сообщение" autocomplete="off" aria-label="Текст сообщения">
+            <input id="message-input" type="text" maxlength="1000" placeholder="Написать сообщение" autocomplete="off" aria-label="Текст сообщения">
             <button class="composer-button voice-button" id="voice-message" type="button" aria-label="Записать голосовое сообщение" title="Записать голосовое сообщение">🎙</button>
             <button class="composer-button send-button" type="submit" aria-label="Отправить сообщение" title="Отправить сообщение">➤</button>
           </form>
@@ -821,7 +821,7 @@
         </header>
         <div class="section-caption"><span>ЧАСТЫЕ ВОПРОСЫ</span></div>
         <div class="faq-list">
-          <details class="faq-item"><summary>Сообщения отправляются настоящим пользователям?</summary><p>Нет. Сейчас это демонстрационный интерфейс, а сообщения остаются только на экране до перезагрузки.</p></details>
+          <details class="faq-item"><summary>Сообщения отправляются настоящим пользователям?</summary><p>Нет. Это локальная демо-переписка: сообщения и созданные группы сохраняются только в этом браузере и не отправляются собеседникам.</p></details>
           <details class="faq-item"><summary>Звонки используют камеру или микрофон?</summary><p>Нет. Экраны звонков — макет. Сервер и WebRTC ещё не подключены.</p></details>
           <details class="faq-item"><summary>Где хранятся данные профиля, коллекции и Stars?</summary><p>Имя, настройки, демо-предметы и история тестовых Stars хранятся локально в браузере на этом устройстве.</p></details>
           <details class="faq-item"><summary>Покупки в MIGO Market настоящие?</summary><p>Нет. Это только каталог с тестовыми Stars. Реальные платежи и блокчейн не подключены.</p></details>
@@ -866,6 +866,6 @@
   </div>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-  <script src="./app.js?v=15"></script>
+  <script src="./app.js?v=16"></script>
 </body>
 </html>
