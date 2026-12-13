@@ -46,7 +46,7 @@
           <span class="online-note"><i></i> всё спокойно</span>
         </div>
         <div class="chat-list" id="chat-list">
-          <button class="chat-row demo-action" type="button" data-demo="Открытие переписки">
+          <button class="chat-row" type="button" data-chat-id="alexander" data-chat-name="Александр" data-chat-initial="А" data-chat-avatar="avatar-blue">
             <span class="avatar avatar-blue">А</span>
             <span class="chat-copy">
               <span class="chat-title"><strong>Александр</strong><time>12:42</time></span>
@@ -54,7 +54,7 @@
             </span>
             <span class="online-dot" aria-label="В сети"></span>
           </button>
-          <button class="chat-row demo-action" type="button" data-demo="Открытие переписки">
+          <button class="chat-row" type="button" data-chat-id="team" data-chat-name="MIGO Team" data-chat-initial="M" data-chat-avatar="avatar-violet">
             <span class="avatar avatar-violet">M</span>
             <span class="chat-copy">
               <span class="chat-title"><strong>MIGO Team</strong><time>Вчера</time></span>
@@ -70,7 +70,46 @@
 
         <div class="demo-note">
           <span class="note-icon" aria-hidden="true">✦</span>
-          <span><strong>Демонстрационный режим</strong><small>Сообщения пока не отправляются</small></span>
+          <span><strong>Демонстрационный режим</strong><small>Сообщения не отправляются собеседникам</small></span>
+        </div>
+      </section>
+
+      <section class="screen conversation-view hidden" id="screen-conversation" data-screen="conversation" aria-label="Переписка">
+        <header class="conversation-header">
+          <button class="back-button" id="conversation-back" type="button" aria-label="Назад к чатам">‹</button>
+          <span class="avatar avatar-blue" id="conversation-avatar" aria-hidden="true">А</span>
+          <span class="conversation-contact">
+            <strong id="conversation-name">Александр</strong>
+            <small id="conversation-status">В сети · демо</small>
+          </span>
+          <div class="conversation-actions">
+            <button class="conversation-action demo-action" type="button" aria-label="Голосовой звонок" title="Голосовой звонок" data-demo="Голосовой звонок">
+              <span aria-hidden="true">☎</span>
+            </button>
+            <button class="conversation-action demo-action" type="button" aria-label="Видеозвонок" title="Видеозвонок" data-demo="Видеозвонок">
+              <span aria-hidden="true">▣</span>
+            </button>
+            <button class="conversation-action demo-action" type="button" aria-label="Действия с чатом" title="Действия с чатом" data-demo="Действия с чатом">
+              <span aria-hidden="true">⋯</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="conversation-demo-note">ЛОКАЛЬНАЯ ДЕМО-ПЕРЕПИСКА · СООБЩЕНИЯ НЕ ОТПРАВЛЯЮТСЯ</div>
+        <div class="message-history" id="message-history" role="log" aria-live="polite" aria-relevant="additions"></div>
+        <div class="composer-area">
+          <div class="attachment-menu hidden" id="attachment-menu" aria-label="Вложения">
+            <button type="button" class="attachment-option" data-attachment="Фото">▧ <span>Фото</span></button>
+            <button type="button" class="attachment-option" data-attachment="Видео">▶ <span>Видео</span></button>
+            <button type="button" class="attachment-option" data-attachment="Файл">⌑ <span>Файл</span></button>
+            <button type="button" class="attachment-option" data-attachment="Контакт">♧ <span>Контакт</span></button>
+          </div>
+          <form class="message-composer" id="message-form">
+            <button class="composer-button" id="attachment-toggle" type="button" aria-label="Вложения" aria-controls="attachment-menu" aria-expanded="false" title="Вложения">＋</button>
+            <input id="message-input" type="text" placeholder="Написать сообщение" autocomplete="off" aria-label="Текст сообщения">
+            <button class="composer-button voice-button" id="voice-message" type="button" aria-label="Записать голосовое сообщение" title="Записать голосовое сообщение">🎙</button>
+            <button class="composer-button send-button" type="submit" aria-label="Отправить сообщение" title="Отправить сообщение">➤</button>
+          </form>
         </div>
       </section>
 
