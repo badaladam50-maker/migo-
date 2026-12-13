@@ -174,7 +174,13 @@
 
         <div class="conversation-demo-note">ЛОКАЛЬНАЯ ДЕМО-ПЕРЕПИСКА · СООБЩЕНИЯ НЕ ОТПРАВЛЯЮТСЯ</div>
         <div class="message-history" id="message-history" role="log" aria-live="polite" aria-relevant="additions"></div>
-        <div class="composer-area">
+        <div class="composer-area">          <div class="reply-preview-bar hidden" id="reply-preview-bar" role="region" aria-label="Ответ на сообщение">
+            <div class="reply-preview-copy">
+              <strong id="reply-preview-author">Собеседник</strong>
+              <span id="reply-preview-text"></span>
+            </div>
+            <button class="reply-preview-cancel" id="reply-preview-cancel" type="button" aria-label="Отменить ответ">×</button>
+          </div>
           <div class="attachment-menu hidden" id="attachment-menu" aria-label="Вложения">
             <button type="button" class="attachment-option" data-attachment="Фото">▧ <span>Фото</span></button>
             <button type="button" class="attachment-option" data-attachment="Видео">▶ <span>Видео</span></button>
