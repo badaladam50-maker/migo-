@@ -72,7 +72,43 @@ let messagesByChat = {
     { from: "them", text: "Добро пожаловать в MIGO!", time: "Вчера" },
     { from: "me", text: "Спасибо! Рад быть здесь.", time: "Вчера" },
   ],
-};
+};const quickReactions = ["👍", "❤️", "😂", "🔥"];
+let activeReplyTarget = null;
+
+function normalizeStoredMessage(message, index = 0) {
+  const normalized = {
+    id: typeof message.id === "string" && message.id.trim()
+      ? message.id.trim().slice(0, 64)
+      : `msg-${index}-${Date.now().toString(36)}`,
+    from: message.from,
+    text: message.text.slice(0, maxDemoMessageLength),
+    time: message.time.slice(0, 30),
+  };
+
+  if (message.replyTo && typeof message.replyTo === "object"
+    && typeof message.replyTo.author === "string"
+    && typeof message.replyTo.text === "string") {
+    normalized.replyTo = {
+      id: typeof message.replyTo.id === "string" ? message.replyTo.id.slice(0, 64) : "",
+      author: message.replyTo.author.slice(0, 40),
+      text: message.replyTo.text.slice(0, 140),
+    };
+  }
+
+  if (message.reactions && typeof message.reactions === "object" && !Array.isArray(message.reactions)) {
+    const cleanReactions = {};
+    Object.entries(message.reactions).forEach(([emoji, count]) => {
+      if (quickReactions.includes(emoji) && Number.isSafeInteger(count) && count > 0 && count <= 999) {
+        cleanReactions[emoji] = count;
+      }
+    });
+    normalized.reactions = cleanReactions;
+  } else {
+    normalized.reactions = {};
+  }
+
+  return normalized;
+}
 
 let toastTimeout;
 let activeChatId = null;
