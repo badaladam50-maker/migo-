@@ -2711,3 +2711,109 @@ body.secondary-screen #screen-nft-reveal {
   background: #301414;
   color: #ffaaaa;
 }
+.reply-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 8px 11px;
+  border: 1px solid #243b52;
+  border-left: 3px solid var(--blue);
+  border-radius: 13px;
+  background: #0c1520;
+}
+
+.reply-preview-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.reply-preview-copy strong {
+  color: #8cc5ff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.reply-preview-copy span {
+  overflow: hidden;
+  color: #c7c7cf;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reply-preview-cancel {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 1px solid #2b2b30;
+  border-radius: 50%;
+  background: #151518;
+  color: #c9c9d0;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.message-quote {
+  margin-bottom: 6px;
+  padding: 6px 9px;
+  border-left: 2px solid var(--blue);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 5%);
+}
+
+.message-quote strong {
+  display: block;
+  color: #8cc5ff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.message-quote span {
+  display: block;
+  overflow: hidden;
+  color: #b2b2ba;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.message-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid rgb(255 255 255 / 6%);
+}
+
+.message-action-chip,
+.reaction-chip {
+  min-height: 24px;
+  padding: 2px 7px;
+  border: 1px solid #2a2a2f;
+  border-radius: 999px;
+  background: #161619;
+  color: #d4d4dc;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.message-action-chip:hover,
+.reaction-chip:hover {
+  border-color: #3e5b78;
+  background: #1d2228;
+}
+
+.reaction-chip.active {
+  border-color: var(--blue);
+  background: #102a45;
+  color: #fff;
+}
