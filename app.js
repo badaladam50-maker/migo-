@@ -17,6 +17,23 @@ const defaultProfile = {
 };
 const notificationStorageKey = "migo-demo-notifications";
 const settingsStorageKey = "migo-demo-settings";
+const marketStorageKey = "migo-demo-market";
+const marketItems = [
+  { id: "stardust", name: "Пыльца звёзд", emoji: "🌟", rarity: "Обычный", rarityKey: "common", price: 50, description: "Небольшой осколок звёздной пыли для твоей демо-коллекции." },
+  { id: "nebula-cat", name: "Кот из туманности", emoji: "🐈‍⬛", rarity: "Редкий", rarityKey: "rare", price: 80, description: "Любопытный обитатель далёкой туманности. Любит тихие ночи и яркие созвездия." },
+  { id: "cosmic-whale", name: "Космический кит", emoji: "🐋", rarity: "Эпический", rarityKey: "epic", price: 120, description: "Путешествует между галактиками и оставляет за собой след из звёзд." },
+  { id: "prism-fox", name: "Призматическая лиса", emoji: "🦊", rarity: "Легендарный", rarityKey: "legendary", price: 180, description: "Редкий хранитель призматического света из дальнего края MIGO." },
+  { id: "aurora-dragon", name: "Дракон Авроры", emoji: "🐉", rarity: "Мифический", rarityKey: "mythic", price: 240, description: "Мифический дракон, чьи крылья переливаются всеми цветами полярного сияния." },
+];
+const demoGifts = [
+  { id: "gift-rose", name: "Звёздная роза", emoji: "🌹", description: "Тёплый знак внимания для хорошего дня.", sender: "Александр", date: "Сегодня" },
+  { id: "gift-orbit", name: "Орбита", emoji: "🪐", description: "Маленькая планета с собственной орбитой.", sender: "Мария", date: "Вчера" },
+];
+const defaultMarketState = {
+  stars: 500,
+  nfts: [],
+  transactions: [{ id: "welcome", description: "Стартовый демо-бонус", amount: 500, date: new Date().toISOString() }],
+};
 const defaultNotificationPreferences = {
   messages: true,
   calls: true,
@@ -62,6 +79,14 @@ let notificationPreferences = { ...defaultNotificationPreferences };
 let privacyPreferences = { ...defaultPrivacyPreferences };
 let appearancePreferences = { ...defaultAppearancePreferences };
 let blockedDemoUsers = [];
+let marketState = {
+  stars: defaultMarketState.stars,
+  nfts: [],
+  transactions: [...defaultMarketState.transactions],
+};
+let activeMarketItemId = null;
+let pendingPurchaseId = null;
+let purchaseInProgress = false;
 
 function showToast(message) {
   window.clearTimeout(toastTimeout);
@@ -182,9 +207,165 @@ function applyAppearancePreferences() {
   document.body.classList.toggle("compact-chats", appearancePreferences.compactChats);
 }
 
+function loadMarketState() {
+  try {
+    const savedState = localStorage.getItem(marketStorageKey);
+    if (!savedState) return;
+
+    const parsed = JSON.parse(savedState);
+    if (!parsed || typeof parsed !== "object" || !Number.isSafeInteger(parsed.stars) || parsed.stars < 0) {
+      throw new Error("Состояние демо-маркета имеет неверный формат.");
+    }
+
+    const nfts = Array.isArray(parsed.nfts)
+      ? parsed.nfts.filter((nft) =>
+        nft && marketItems.some((item) => item.id === nft.itemId)
+        && typeof nft.serial === "string"
+        && typeof nft.acquiredAt === "string"
+        && typeof nft.collected === "boolean")
+      : [];
+    const transactions = Array.isArray(parsed.transactions)
+      ? parsed.transactions.filter((transaction) =>
+        transaction && typeof transaction.id === "string"
+        && typeof transaction.description === "string"
+        && Number.isSafeInteger(transaction.amount)
+        && typeof transaction.date === "string")
+        .slice(0, 50)
+      : [];
+
+    marketState = { stars: parsed.stars, nfts, transactions };
+  } catch (error) {
+    console.error("Не удалось загрузить локальный демо-баланс MIGO:", error);
+    showToast("Не удалось загрузить данные Stars. Показаны начальные демо-данные.");
+  }
+}
+
+function saveMarketState(nextState) {
+  try {
+    localStorage.setItem(marketStorageKey, JSON.stringify(nextState));
+    return true;
+  } catch (error) {
+    console.error("Не удалось сохранить локальный демо-баланс MIGO:", error);
+    showToast("Браузер не смог сохранить покупку. Баланс не изменён.");
+    return false;
+  }
+}
+
+function getMarketItem(itemId) {
+  return marketItems.find((item) => item.id === itemId);
+}
+
+function getOwnedNft(itemId) {
+  return marketState.nfts.find((nft) => nft.itemId === itemId);
+}
+
+function formatLocalDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Недавно"
+    : new Intl.DateTimeFormat("ru", { day: "numeric", month: "short", year: "numeric" }).format(date);
+}
+
+function syncStarsBalance() {
+  document.querySelectorAll(".stars-balance-value").forEach((element) => {
+    element.textContent = String(marketState.stars);
+  });
+  document.querySelector("#profile-stars-balance").textContent = String(marketState.stars);
+}
+
+function addEmptyMessage(container, message) {
+  const empty = document.createElement("p");
+  empty.className = "collection-empty";
+  empty.textContent = message;
+  container.append(empty);
+}
+
+function createCollectibleCard(item, kind, ownedNft = null) {
+  const button = document.createElement("button");
+  button.className = `collectible-card ${kind === "nft" ? "rarity-" + item.rarityKey : "gift-collectible"}`;
+  button.type = "button";
+  button.dataset.itemId = item.id;
+
+  const art = document.createElement("span");
+  const isNft = kind === "nft" || kind === "market";
+  art.className = `collectible-card-art ${isNft ? "nft-art rarity-" + item.rarityKey : "gift-art"}`;
+  art.textContent = item.emoji;
+  const name = document.createElement("strong");
+  name.className = "collectible-card-name";
+  name.textContent = item.name;
+  const meta = document.createElement("span");
+  meta.className = "collectible-card-meta";
+  if (kind === "market") {
+    meta.textContent = getOwnedNft(item.id) ? "Уже получен" : `✦ ${item.price} Stars`;
+    button.addEventListener("click", () => openMarketItem(item.id));
+  } else if (kind === "nft") {
+    meta.textContent = `${item.rarity} · #${ownedNft.serial}`;
+    button.addEventListener("click", () => openNftDetail(item.id));
+  } else {
+    meta.textContent = `От ${item.sender}`;
+    button.addEventListener("click", () => openGiftDetail(item.id));
+  }
+
+  button.append(art, name, meta);
+  return button;
+}
+
+function renderCollectibles() {
+  const giftsContainer = document.querySelector("#gift-collection");
+  const nftsContainer = document.querySelector("#nft-collection");
+  const marketContainer = document.querySelector("#market-grid");
+  giftsContainer.replaceChildren();
+  nftsContainer.replaceChildren();
+  marketContainer.replaceChildren();
+  demoGifts.forEach((gift) => giftsContainer.append(createCollectibleCard(gift, "gift")));
+  const collectedNfts = marketState.nfts.filter((nft) => nft.collected);
+  if (collectedNfts.length === 0) {
+    addEmptyMessage(nftsContainer, "Пока нет NFT. Загляни в MIGO Market — покупки здесь только для демо.");
+  } else {
+    collectedNfts.forEach((nft) => {
+      const item = getMarketItem(nft.itemId);
+      if (item) nftsContainer.append(createCollectibleCard(item, "nft", nft));
+    });
+  }
+  marketItems.forEach((item) => marketContainer.append(createCollectibleCard(item, "market")));
+  document.querySelector("#nft-count").textContent = `${collectedNfts.length} предметов`;
+  syncStarsBalance();
+  renderTransactions();
+}
+
+function renderTransactions() {
+  const container = document.querySelector("#stars-transactions");
+  container.replaceChildren();
+  if (marketState.transactions.length === 0) {
+    addEmptyMessage(container, "Операций пока нет.");
+    return;
+  }
+
+  marketState.transactions.forEach((transaction) => {
+    const row = document.createElement("div");
+    row.className = `list-row transaction-row${transaction.amount < 0 ? " debit-row" : ""}`;
+    const icon = document.createElement("span");
+    icon.className = "transaction-icon";
+    icon.textContent = transaction.amount > 0 ? "+" : "−";
+    const copy = document.createElement("span");
+    copy.className = "row-copy";
+    const description = document.createElement("strong");
+    description.textContent = transaction.description;
+    const date = document.createElement("small");
+    date.textContent = formatLocalDate(transaction.date);
+    copy.append(description, date);
+    const amount = document.createElement("strong");
+    amount.className = `transaction-amount ${transaction.amount > 0 ? "positive" : ""}`;
+    amount.textContent = `${transaction.amount > 0 ? "+" : ""}${transaction.amount} ✦`;
+    row.append(icon, copy, amount);
+    container.append(row);
+  });
+}
+
 loadProfile();
 loadNotificationPreferences();
 loadLocalSettings();
+loadMarketState();
 applyProfile();
 applyAppearancePreferences();
 
@@ -884,6 +1065,205 @@ document.querySelectorAll(".security-action").forEach((button) => {
 document.querySelector("#contact-support").addEventListener("click", () => {
   showToast("Поддержка пока не подключена. Отправка обращения недоступна.");
 });
+
+function openCollection(tab = "gifts") {
+  document.querySelectorAll("[data-collection-tab]").forEach((button) => {
+    const active = button.dataset.collectionTab === tab;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+  document.querySelector("#collection-gifts-panel").classList.toggle("hidden", tab !== "gifts");
+  document.querySelector("#collection-nfts-panel").classList.toggle("hidden", tab !== "nfts");
+  renderCollectibles();
+  openSecondaryScreen("screen-collection", "Моя коллекция");
+}
+
+document.querySelector("#profile-gifts").addEventListener("click", () => openCollection("gifts"));
+document.querySelector("#profile-nft").addEventListener("click", () => openCollection("nfts"));
+document.querySelector("#collection-back").addEventListener("click", () => openTab("profile"));
+document.querySelectorAll("[data-collection-tab]").forEach((button) => {
+  button.addEventListener("click", () => openCollection(button.dataset.collectionTab));
+});
+
+function openGiftDetail(giftId) {
+  const gift = demoGifts.find((entry) => entry.id === giftId);
+  if (!gift) return;
+  document.querySelector("#gift-detail-art").firstElementChild.textContent = gift.emoji;
+  document.querySelector("#gift-detail-name").textContent = gift.name;
+  document.querySelector("#gift-detail-description").textContent = gift.description;
+  document.querySelector("#gift-detail-sender").textContent = gift.sender;
+  document.querySelector("#gift-detail-date").textContent = gift.date;
+  openSecondaryScreen("screen-gift-detail", gift.name);
+}
+
+document.querySelector("#gift-detail-back").addEventListener("click", () => openCollection("gifts"));
+
+function openMarket() {
+  renderCollectibles();
+  openSecondaryScreen("screen-market", "MIGO Market");
+}
+
+document.querySelector("#profile-market").addEventListener("click", openMarket);
+document.querySelector("#market-back").addEventListener("click", () => openTab("profile"));
+document.querySelector("#market-stars").addEventListener("click", () => openSecondaryScreen("screen-stars", "MIGO Stars"));
+
+function openMarketItem(itemId) {
+  const item = getMarketItem(itemId);
+  if (!item) return;
+  activeMarketItemId = item.id;
+  const owned = getOwnedNft(item.id);
+  document.querySelector("#market-detail-art").firstElementChild.textContent = item.emoji;
+  document.querySelector("#market-detail-art").className = `collectible-art nft-art rarity-${item.rarityKey}`;
+  document.querySelector("#market-detail-rarity").className = `rarity-badge rarity-${item.rarityKey}`;
+  document.querySelector("#market-detail-rarity").textContent = item.rarity;
+  document.querySelector("#market-detail-title").textContent = item.name;
+  document.querySelector("#market-detail-name").textContent = item.name;
+  document.querySelector("#market-detail-description").textContent = item.description;
+  document.querySelector("#market-detail-rarity-copy").textContent = item.rarity;
+  document.querySelector("#market-detail-price").textContent = String(item.price);
+  const buyButton = document.querySelector("#market-detail-buy");
+  buyButton.disabled = Boolean(owned);
+  buyButton.textContent = owned ? "Уже получен" : "Получить";
+  openSecondaryScreen("screen-market-detail", item.name);
+}
+
+document.querySelector("#market-detail-back").addEventListener("click", openMarket);
+document.querySelector("#market-detail-stars").addEventListener("click", () => openSecondaryScreen("screen-stars", "MIGO Stars"));
+
+function showPurchaseDialog(item) {
+  pendingPurchaseId = item.id;
+  document.querySelector("#purchase-description").textContent = `${item.name} · ${item.price} тестовых Stars`;
+  const enoughStars = marketState.stars >= item.price;
+  document.querySelector("#purchase-balance").textContent = enoughStars
+    ? `Текущий баланс: ${marketState.stars} Stars`
+    : `Не хватает ${item.price - marketState.stars} Stars. Баланс: ${marketState.stars}.`;
+  document.querySelector("#confirm-purchase").disabled = !enoughStars;
+  const overlay = document.querySelector("#purchase-overlay");
+  overlay.classList.remove("hidden");
+  document.querySelector("#cancel-purchase").focus();
+}
+
+document.querySelector("#market-detail-buy").addEventListener("click", () => {
+  const item = getMarketItem(activeMarketItemId);
+  if (!item || getOwnedNft(item.id)) return;
+  showPurchaseDialog(item);
+});
+
+function closePurchaseDialog() {
+  document.querySelector("#purchase-overlay").classList.add("hidden");
+  pendingPurchaseId = null;
+  purchaseInProgress = false;
+}
+
+document.querySelector("#cancel-purchase").addEventListener("click", closePurchaseDialog);
+document.querySelector("#purchase-overlay").addEventListener("click", (event) => {
+  if (event.target.id === "purchase-overlay") closePurchaseDialog();
+});
+
+function openNftReveal(item, nft) {
+  document.querySelector("#reveal-item").textContent = item.emoji;
+  document.querySelector("#reveal-portal").className = `reveal-portal rarity-${item.rarityKey}`;
+  document.querySelector("#reveal-rarity").textContent = item.rarity.toLocaleUpperCase("ru");
+  document.querySelector("#reveal-title").textContent = item.name;
+  document.querySelector("#reveal-serial").textContent = nft.serial;
+  document.querySelector("#claim-nft").disabled = false;
+  document.querySelector("#skip-reveal").disabled = false;
+  openSecondaryScreen("screen-nft-reveal", "Новый предмет");
+}
+
+document.querySelector("#confirm-purchase").addEventListener("click", () => {
+  if (purchaseInProgress || !pendingPurchaseId) return;
+  const item = getMarketItem(pendingPurchaseId);
+  if (!item) {
+    closePurchaseDialog();
+    showToast("Предмет не найден. Покупка отменена.");
+    return;
+  }
+  if (getOwnedNft(item.id)) {
+    closePurchaseDialog();
+    showToast("Этот предмет уже есть в коллекции.");
+    return;
+  }
+  if (marketState.stars < item.price) {
+    document.querySelector("#purchase-balance").textContent = `Не хватает ${item.price - marketState.stars} Stars.`;
+    document.querySelector("#confirm-purchase").disabled = true;
+    return;
+  }
+
+  purchaseInProgress = true;
+  const acquiredAt = new Date().toISOString();
+  const nft = {
+    itemId: item.id,
+    serial: `MGO-${Date.now().toString(36).toUpperCase()}-${marketState.nfts.length + 1}`,
+    acquiredAt,
+    collected: false,
+  };
+  const nextState = {
+    stars: marketState.stars - item.price,
+    nfts: [...marketState.nfts, nft],
+    transactions: [{
+      id: `purchase-${nft.serial}`,
+      description: `Получен предмет: ${item.name}`,
+      amount: -item.price,
+      date: acquiredAt,
+    }, ...marketState.transactions].slice(0, 50),
+  };
+  if (!saveMarketState(nextState)) {
+    purchaseInProgress = false;
+    return;
+  }
+
+  marketState = nextState;
+  closePurchaseDialog();
+  renderCollectibles();
+  openNftReveal(item, nft);
+});
+
+function claimNft() {
+  const serial = document.querySelector("#reveal-serial").textContent;
+  const nft = marketState.nfts.find((entry) => entry.serial === serial);
+  if (!nft || nft.collected) {
+    openCollection("nfts");
+    return;
+  }
+  const nextState = {
+    ...marketState,
+    nfts: marketState.nfts.map((entry) =>
+      entry.serial === serial ? { ...entry, collected: true } : entry),
+  };
+  if (!saveMarketState(nextState)) return;
+  marketState = nextState;
+  renderCollectibles();
+  openCollection("nfts");
+  showToast("Предмет добавлен в коллекцию на этом устройстве.");
+}
+
+document.querySelector("#claim-nft").addEventListener("click", claimNft);
+document.querySelector("#skip-reveal").addEventListener("click", claimNft);
+
+function openNftDetail(itemId) {
+  const item = getMarketItem(itemId);
+  const nft = getOwnedNft(itemId);
+  if (!item || !nft || !nft.collected) return;
+  document.querySelector("#nft-detail-art").firstElementChild.textContent = item.emoji;
+  document.querySelector("#nft-detail-art").className = `collectible-art nft-art rarity-${item.rarityKey}`;
+  document.querySelector("#nft-detail-rarity").className = `rarity-badge rarity-${item.rarityKey}`;
+  document.querySelector("#nft-detail-rarity").textContent = item.rarity;
+  document.querySelector("#nft-detail-title").textContent = item.name;
+  document.querySelector("#nft-detail-name").textContent = item.name;
+  document.querySelector("#nft-detail-description").textContent = item.description;
+  document.querySelector("#nft-detail-rarity-copy").textContent = item.rarity;
+  document.querySelector("#nft-detail-serial").textContent = nft.serial;
+  openSecondaryScreen("screen-nft-detail", item.name);
+}
+
+document.querySelector("#nft-detail-back").addEventListener("click", () => openCollection("nfts"));
+
+document.querySelector("#profile-stars").addEventListener("click", () => {
+  renderTransactions();
+  openSecondaryScreen("screen-stars", "MIGO Stars");
+});
+document.querySelector("#stars-back").addEventListener("click", () => openTab("profile"));
 
 document.querySelector("#profile-friends").addEventListener("click", () => {
   openSecondaryScreen("screen-friends", "Друзья");

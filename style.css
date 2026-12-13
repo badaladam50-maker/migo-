@@ -2114,3 +2114,480 @@ body.in-conversation .toast {
     transition-duration: .01ms !important;
   }
 }
+
+body.secondary-screen #screen-collection,
+body.secondary-screen #screen-gift-detail,
+body.secondary-screen #screen-market,
+body.secondary-screen #screen-market-detail,
+body.secondary-screen #screen-nft-detail,
+body.secondary-screen #screen-stars,
+body.secondary-screen #screen-nft-reveal {
+  width: 100%;
+  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  background: var(--black);
+}
+
+.secondary-header h1 {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stars-chip {
+  min-width: 70px;
+  padding: 8px 10px;
+  border: 1px solid #554321;
+  border-radius: 12px;
+  background: #171208;
+  color: #ffd879;
+  font-size: 11px;
+  font-weight: 750;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.stars-chip-button {
+  cursor: pointer;
+}
+
+.collection-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin: 4px 0 20px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #0c0c0c;
+}
+
+.collection-tab {
+  min-height: 38px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.collection-tab.active {
+  background: #1a1a1a;
+  color: var(--text);
+}
+
+.demo-label {
+  color: #777;
+  font-size: 9px;
+  letter-spacing: .8px;
+}
+
+.collectible-grid,
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.collectible-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 9px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--card);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease, transform .16s ease;
+}
+
+.collectible-card:active {
+  transform: scale(.98);
+}
+
+.collectible-card:hover {
+  border-color: #424242;
+}
+
+.collectible-card-art {
+  min-height: 112px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 45px;
+}
+
+.gift-art {
+  background: radial-gradient(circle at 50% 35%, #382442, #17111d 70%);
+}
+
+.nft-art {
+  background: radial-gradient(circle at 50% 35%, #1b3851, #0d1721 70%);
+}
+
+.collectible-card-name {
+  margin: 10px 2px 4px;
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collectible-card-meta {
+  margin: 0 2px 2px;
+  color: #92929a;
+  font-size: 9px;
+}
+
+.collection-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 24px 15px;
+  border: 1px dashed #303030;
+  border-radius: 14px;
+  color: #8d8d95;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.collection-note,
+.profile-storage-note {
+  color: #74747c;
+  font-size: 10px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.collection-note {
+  margin: 20px 10px;
+}
+
+.collectible-detail-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 9px 5px 20px;
+  text-align: center;
+}
+
+.collectible-art {
+  width: min(68vw, 245px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  margin: 18px auto 20px;
+  border: 1px solid #252525;
+  border-radius: 28px;
+  font-size: 88px;
+}
+
+.collectible-detail-card h2 {
+  margin: 12px 0 7px;
+  font-size: 20px;
+}
+
+.collectible-detail-card > p:not(.profile-storage-note) {
+  max-width: 340px;
+  margin: 0 0 14px;
+  color: #a0a0a8;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.detail-metadata {
+  width: min(100%, 390px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0 7px;
+}
+
+.detail-metadata > span {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  color: #888;
+  font-size: 9px;
+}
+
+.detail-metadata strong {
+  color: #eee;
+  font-size: 11px;
+}
+
+.rarity-badge {
+  padding: 6px 10px;
+  border: 1px solid #354354;
+  border-radius: 99px;
+  background: #101923;
+  color: #a8cfff;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .7px;
+}
+
+.nft-art.rarity-rare,
+.reveal-portal.rarity-rare {
+  background: radial-gradient(circle at 50% 35%, #254e6e, #101824 72%);
+}
+
+.nft-art.rarity-epic,
+.reveal-portal.rarity-epic {
+  background: radial-gradient(circle at 50% 35%, #55346f, #191123 72%);
+}
+
+.nft-art.rarity-legendary,
+.reveal-portal.rarity-legendary {
+  background: radial-gradient(circle at 50% 35%, #69512c, #1d1710 72%);
+}
+
+.nft-art.rarity-mythic,
+.reveal-portal.rarity-mythic {
+  background: radial-gradient(circle at 50% 35%, #6f334e, #1e1018 72%);
+}
+
+.rarity-badge.rarity-epic { color: #d3a9ff; border-color: #50336b; background: #1b1225; }
+.rarity-badge.rarity-legendary { color: #ffd37f; border-color: #65502d; background: #20190e; }
+.rarity-badge.rarity-mythic { color: #ff9fca; border-color: #6b3652; background: #24121b; }
+
+.settings-primary-button:disabled,
+.secondary-button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+.stars-balance-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 25px;
+  padding: 25px 15px;
+  border: 1px solid #4f4020;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 0, #241b0b, #0d0b07 70%);
+  text-align: center;
+}
+
+.stars-balance-card > span {
+  color: #ffd879;
+  font-size: 30px;
+}
+
+.stars-balance-card small {
+  color: #a99464;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+}
+
+.stars-balance-card strong {
+  color: #ffe4a0;
+  font-size: 26px;
+}
+
+.stars-balance-card p {
+  margin: 0;
+  color: #8d826a;
+  font-size: 10px;
+}
+
+.transaction-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: default;
+}
+
+.transaction-icon {
+  width: 35px;
+  height: 35px;
+  flex: 0 0 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #172219;
+  color: #8fe1a2;
+  font-size: 18px;
+}
+
+.transaction-row.debit-row .transaction-icon {
+  background: #201716;
+  color: #ff9b8e;
+}
+
+.transaction-amount {
+  color: #ff9b8e;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.transaction-amount.positive {
+  color: #8fe1a2;
+}
+
+.purchase-overlay {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #000b;
+  backdrop-filter: blur(7px);
+}
+
+.purchase-dialog {
+  width: min(100%, 390px);
+  padding: 23px 20px 16px;
+  border: 1px solid #333;
+  border-radius: 21px;
+  background: #111;
+  text-align: center;
+  box-shadow: 0 18px 70px #000b;
+}
+
+.purchase-dialog-icon {
+  color: #ffd879;
+  font-size: 26px;
+}
+
+.purchase-dialog h2 {
+  margin: 10px 0;
+  font-size: 18px;
+}
+
+.purchase-dialog p {
+  color: #a0a0a8;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.purchase-dialog .purchase-balance {
+  color: #ffe4a0;
+}
+
+.purchase-dialog-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.purchase-dialog-actions button {
+  flex: 1;
+  margin: 0;
+}
+
+.nft-reveal-screen {
+  position: relative;
+  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 15px 0 25px;
+  overflow: hidden;
+}
+
+.reveal-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #777;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .9px;
+}
+
+.reveal-skip {
+  padding: 8px 11px;
+  border: 1px solid #343434;
+  border-radius: 10px;
+  background: #101010;
+  color: #ccc;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.reveal-portal {
+  position: relative;
+  width: min(68vw, 265px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  border: 1px solid #344454;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #214460, #0d1721 72%);
+  animation: reveal-pulse 2.5s ease-in-out infinite;
+}
+
+.reveal-glow {
+  position: absolute;
+  inset: -13%;
+  border: 1px solid #37668a66;
+  border-radius: 50%;
+  box-shadow: 0 0 45px #2b79a833, inset 0 0 32px #2b79a822;
+}
+
+.reveal-item {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(75px, 24vw, 125px);
+  filter: drop-shadow(0 0 22px #75caff66);
+  animation: reveal-float 2.6s ease-in-out infinite;
+}
+
+.reveal-details {
+  text-align: center;
+}
+
+.reveal-details .eyebrow {
+  color: #91cfff;
+}
+
+.reveal-details h1 {
+  margin: 8px 0;
+  font-size: 23px;
+}
+
+.reveal-details > p:not(.eyebrow) {
+  color: #8a8a92;
+  font-size: 10px;
+}
+
+.reveal-details > p strong {
+  color: #c9c9d0;
+}
+
+@keyframes reveal-pulse {
+  50% { transform: scale(1.035); filter: brightness(1.3); }
+}
+
+@keyframes reveal-float {
+  50% { transform: translateY(-9px) scale(1.05); }
+}
+
+@media (max-width: 360px) {
+  .collectible-grid,
+  .market-grid {
+    gap: 8px;
+  }
+
+  .collectible-card {
+    padding: 7px;
+  }
+
+  .collectible-card-art {
+    min-height: 95px;
+    font-size: 38px;
+  }
+}

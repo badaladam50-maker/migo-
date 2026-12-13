@@ -7,7 +7,7 @@
   <meta name="description" content="MIGO — демонстрационный интерфейс мессенджера.">
   <title>MIGO — Чаты</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=14">
+  <link rel="stylesheet" href="./style.css?v=15">
 </head>
 <body>
   <div class="app-shell">
@@ -398,9 +398,14 @@
         </div>
         <div class="section-caption"><span>МОЁ В MIGO</span></div>
         <div class="card-list">
-          <button class="list-row demo-action" type="button" data-demo="Коллекция MIGO">
+          <button class="list-row" id="profile-gifts" type="button">
             <span class="row-icon gift-icon" aria-hidden="true">✧</span>
-            <span class="row-copy"><strong>Моя коллекция</strong><small>Подарки и цифровые предметы</small></span>
+            <span class="row-copy"><strong>MIGO Gifts</strong><small>Полученные подарки</small></span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="list-row" id="profile-nft" type="button">
+            <span class="row-icon stars-icon" aria-hidden="true">◈</span>
+            <span class="row-copy"><strong>MIGO NFT</strong><small>Цифровые предметы и редкость</small></span>
             <span class="chevron" aria-hidden="true">›</span>
           </button>
           <button class="list-row" id="profile-friends" type="button">
@@ -408,9 +413,14 @@
             <span class="row-copy"><strong>Друзья</strong><small>Поиск и управление контактами</small></span>
             <span class="chevron" aria-hidden="true">›</span>
           </button>
-          <button class="list-row demo-action" type="button" data-demo="Баланс MIGO Stars">
+          <button class="list-row" id="profile-stars" type="button">
             <span class="row-icon stars-icon" aria-hidden="true">✦</span>
-            <span class="row-copy"><strong>MIGO Stars</strong><small>Тестовая валюта пока не подключена</small></span>
+            <span class="row-copy"><strong>MIGO Stars</strong><small><span id="profile-stars-balance">500</span> тестовых Stars</small></span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="list-row" id="profile-market" type="button">
+            <span class="row-icon appearance-icon" aria-hidden="true">◇</span>
+            <span class="row-copy"><strong>MIGO Market</strong><small>Демо-каталог цифровых предметов</small></span>
             <span class="chevron" aria-hidden="true">›</span>
           </button>
         </div>
@@ -439,6 +449,128 @@
           <button class="create-group-submit profile-save-button" type="submit">Сохранить</button>
           <p class="profile-storage-note">Изменения сохраняются только в этом браузере и не отправляются на сервер.</p>
         </form>
+      </section>
+
+      <section class="screen hidden" id="screen-collection" data-screen="collection" aria-labelledby="collection-title">
+        <header class="secondary-header">
+          <button class="back-button" id="collection-back" type="button" aria-label="Назад в профиль">‹</button>
+          <h1 id="collection-title">Моя коллекция</h1>
+          <span class="stars-chip">✦ <span class="stars-balance-value">500</span></span>
+        </header>
+        <div class="collection-tabs" role="tablist" aria-label="Коллекция">
+          <button class="collection-tab active" type="button" role="tab" aria-selected="true" data-collection-tab="gifts">Gifts</button>
+          <button class="collection-tab" type="button" role="tab" aria-selected="false" data-collection-tab="nfts">NFT</button>
+        </div>
+        <div class="collection-panel" id="collection-gifts-panel">
+          <div class="section-caption"><span>MIGO GIFTS</span><span class="demo-label">ПРИМЕРЫ</span></div>
+          <div class="collectible-grid" id="gift-collection"></div>
+        </div>
+        <div class="collection-panel hidden" id="collection-nfts-panel">
+          <div class="section-caption"><span>MIGO NFT</span><span id="nft-count">0 предметов</span></div>
+          <div class="collectible-grid" id="nft-collection"></div>
+        </div>
+        <p class="collection-note">Подарки и предметы показаны в локальном демо. Они не связаны с блокчейном.</p>
+      </section>
+
+      <section class="screen hidden" id="screen-gift-detail" data-screen="gift-detail" aria-labelledby="gift-detail-title">
+        <header class="secondary-header">
+          <button class="back-button" id="gift-detail-back" type="button" aria-label="Назад к подаркам">‹</button>
+          <h1 id="gift-detail-title">Подарок</h1>
+        </header>
+        <div class="collectible-detail-card">
+          <div class="collectible-art gift-art" id="gift-detail-art"><span>🎁</span></div>
+          <h2 id="gift-detail-name">Подарок</h2>
+          <p id="gift-detail-description"></p>
+          <div class="detail-metadata">
+            <span>Получен от<strong id="gift-detail-sender"></strong></span>
+            <span>Дата<strong id="gift-detail-date"></strong></span>
+          </div>
+          <p class="profile-storage-note">Демо-подарок · просмотр не отправляет и не передаёт предмет.</p>
+        </div>
+      </section>
+
+      <section class="screen hidden" id="screen-market" data-screen="market" aria-labelledby="market-title">
+        <header class="secondary-header">
+          <button class="back-button" id="market-back" type="button" aria-label="Назад в профиль">‹</button>
+          <h1 id="market-title">MIGO Market</h1>
+          <button class="stars-chip stars-chip-button" id="market-stars" type="button" aria-label="История тестовых Stars">✦ <span class="stars-balance-value">500</span></button>
+        </header>
+        <div class="call-demo-banner">
+          <strong>Демонстрационный каталог</strong>
+          <span>Тестовые Stars не имеют денежной стоимости. Реальных платежей нет.</span>
+        </div>
+        <div class="section-caption"><span>КОЛЛЕКЦИОННЫЕ ПРЕДМЕТЫ</span></div>
+        <div class="market-grid" id="market-grid"></div>
+      </section>
+
+      <section class="screen hidden" id="screen-market-detail" data-screen="market-detail" aria-labelledby="market-detail-title">
+        <header class="secondary-header">
+          <button class="back-button" id="market-detail-back" type="button" aria-label="Назад в Market">‹</button>
+          <h1 id="market-detail-title">Предмет</h1>
+          <button class="stars-chip stars-chip-button" id="market-detail-stars" type="button" aria-label="Баланс тестовых Stars">✦ <span class="stars-balance-value">500</span></button>
+        </header>
+        <div class="collectible-detail-card">
+          <div class="collectible-art nft-art" id="market-detail-art"><span>✨</span></div>
+          <span class="rarity-badge" id="market-detail-rarity">Common</span>
+          <h2 id="market-detail-name">Предмет</h2>
+          <p id="market-detail-description"></p>
+          <div class="detail-metadata">
+            <span>Редкость<strong id="market-detail-rarity-copy"></strong></span>
+            <span>Цена<strong>✦ <span id="market-detail-price"></span> Stars</strong></span>
+          </div>
+          <button class="settings-primary-button" id="market-detail-buy" type="button">Получить</button>
+          <p class="profile-storage-note">Демо-покупка · реальные платежи и блокчейн не используются.</p>
+        </div>
+      </section>
+
+      <section class="screen hidden" id="screen-nft-detail" data-screen="nft-detail" aria-labelledby="nft-detail-title">
+        <header class="secondary-header">
+          <button class="back-button" id="nft-detail-back" type="button" aria-label="Назад к коллекции">‹</button>
+          <h1 id="nft-detail-title">MIGO NFT</h1>
+        </header>
+        <div class="collectible-detail-card">
+          <div class="collectible-art nft-art" id="nft-detail-art"><span>✨</span></div>
+          <span class="rarity-badge" id="nft-detail-rarity">Common</span>
+          <h2 id="nft-detail-name">Предмет</h2>
+          <p id="nft-detail-description"></p>
+          <div class="detail-metadata">
+            <span>Редкость<strong id="nft-detail-rarity-copy"></strong></span>
+            <span>Серийный номер<strong id="nft-detail-serial"></strong></span>
+          </div>
+          <p class="profile-storage-note">Демо-коллекционный предмет · не зарегистрирован в блокчейне.</p>
+        </div>
+      </section>
+
+      <section class="screen hidden" id="screen-stars" data-screen="stars" aria-labelledby="stars-title">
+        <header class="secondary-header">
+          <button class="back-button" id="stars-back" type="button" aria-label="Назад в профиль">‹</button>
+          <h1 id="stars-title">MIGO Stars</h1>
+        </header>
+        <div class="stars-balance-card">
+          <span aria-hidden="true">✦</span>
+          <small>ТЕСТОВЫЙ БАЛАНС</small>
+          <strong><span class="stars-balance-value">500</span> Stars</strong>
+          <p>Не является реальной валютой. Платежи не подключены.</p>
+        </div>
+        <div class="section-caption"><span>ИСТОРИЯ</span></div>
+        <div class="card-list" id="stars-transactions"></div>
+      </section>
+
+      <section class="screen hidden nft-reveal-screen" id="screen-nft-reveal" data-screen="nft-reveal" aria-labelledby="reveal-title">
+        <div class="reveal-topline">
+          <span>ПОЛУЧЕНИЕ ПРЕДМЕТА · ДЕМО</span>
+          <button class="reveal-skip" id="skip-reveal" type="button">Пропустить</button>
+        </div>
+        <div class="reveal-portal" id="reveal-portal">
+          <div class="reveal-glow"></div>
+          <div class="reveal-item" id="reveal-item">✨</div>
+        </div>
+        <div class="reveal-details">
+          <p class="eyebrow" id="reveal-rarity">RARE</p>
+          <h1 id="reveal-title">Предмет</h1>
+          <p>Серийный номер <strong id="reveal-serial"></strong></p>
+          <button class="settings-primary-button" id="claim-nft" type="button">Забрать в коллекцию</button>
+        </div>
       </section>
 
       <section class="screen hidden" id="screen-settings" data-screen="settings" aria-labelledby="settings-title">
@@ -691,7 +823,8 @@
         <div class="faq-list">
           <details class="faq-item"><summary>Сообщения отправляются настоящим пользователям?</summary><p>Нет. Сейчас это демонстрационный интерфейс, а сообщения остаются только на экране до перезагрузки.</p></details>
           <details class="faq-item"><summary>Звонки используют камеру или микрофон?</summary><p>Нет. Экраны звонков — макет. Сервер и WebRTC ещё не подключены.</p></details>
-          <details class="faq-item"><summary>Где хранятся изменения профиля?</summary><p>Имя, статус и выбранные настройки хранятся локально в браузере на этом устройстве.</p></details>
+          <details class="faq-item"><summary>Где хранятся данные профиля, коллекции и Stars?</summary><p>Имя, настройки, демо-предметы и история тестовых Stars хранятся локально в браузере на этом устройстве.</p></details>
+          <details class="faq-item"><summary>Покупки в MIGO Market настоящие?</summary><p>Нет. Это только каталог с тестовыми Stars. Реальные платежи и блокчейн не подключены.</p></details>
         </div>
         <div class="section-caption help-subtitle"><span>ИНФОРМАЦИЯ</span></div>
         <div class="info-panel about-panel">
@@ -702,6 +835,19 @@
         <button class="settings-primary-button" id="contact-support" type="button">Сообщить о проблеме</button>
       </section>
     </main>
+
+    <div class="purchase-overlay hidden" id="purchase-overlay">
+      <section class="purchase-dialog" role="dialog" aria-modal="true" aria-labelledby="purchase-title" aria-describedby="purchase-description">
+        <span class="purchase-dialog-icon" aria-hidden="true">✦</span>
+        <h2 id="purchase-title">Получить предмет?</h2>
+        <p id="purchase-description"></p>
+        <p class="purchase-balance" id="purchase-balance"></p>
+        <div class="purchase-dialog-actions">
+          <button class="secondary-button" id="cancel-purchase" type="button">Отмена</button>
+          <button class="settings-primary-button" id="confirm-purchase" type="button">Подтвердить</button>
+        </div>
+      </section>
+    </div>
 
     <nav class="bottom-nav" aria-label="Основная навигация">
       <button class="nav-item" type="button" data-tab="settings" aria-label="Настройки">
@@ -720,6 +866,6 @@
   </div>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-  <script src="./app.js?v=14"></script>
+  <script src="./app.js?v=15"></script>
 </body>
 </html>
