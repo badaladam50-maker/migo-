@@ -16,12 +16,25 @@ const defaultProfile = {
   avatar: null,
 };
 const notificationStorageKey = "migo-demo-notifications";
+const settingsStorageKey = "migo-demo-settings";
 const defaultNotificationPreferences = {
   messages: true,
   calls: true,
   groups: true,
   sounds: true,
   preview: true,
+};
+const defaultPrivacyPreferences = {
+  avatar: "everyone",
+  status: "everyone",
+  messages: "everyone",
+  groups: "everyone",
+  calls: "everyone",
+};
+const defaultAppearancePreferences = {
+  textSize: "standard",
+  animations: true,
+  compactChats: false,
 };
 const tabTitles = {
   settings: "Настройки",
@@ -46,6 +59,9 @@ let activeChatId = null;
 let profileData = { ...defaultProfile };
 let pendingAvatar = null;
 let notificationPreferences = { ...defaultNotificationPreferences };
+let privacyPreferences = { ...defaultPrivacyPreferences };
+let appearancePreferences = { ...defaultAppearancePreferences };
+let blockedDemoUsers = [];
 
 function showToast(message) {
   window.clearTimeout(toastTimeout);
@@ -107,9 +123,70 @@ function loadNotificationPreferences() {
   }
 }
 
+function loadLocalSettings() {
+  try {
+    const savedSettings = localStorage.getItem(settingsStorageKey);
+    if (!savedSettings) return;
+
+    const parsed = JSON.parse(savedSettings);
+    if (!parsed || typeof parsed !== "object") throw new Error("Настройки имеют неверный формат.");
+    const privacyOptions = ["everyone", "friends", "nobody"];
+    const textSizes = ["small", "standard", "large"];
+
+    privacyPreferences = Object.fromEntries(
+      Object.keys(defaultPrivacyPreferences).map((key) => [
+        key,
+        privacyOptions.includes(parsed.privacy?.[key])
+          ? parsed.privacy[key]
+          : defaultPrivacyPreferences[key],
+      ]),
+    );
+    appearancePreferences = {
+      textSize: textSizes.includes(parsed.appearance?.textSize)
+        ? parsed.appearance.textSize
+        : defaultAppearancePreferences.textSize,
+      animations: typeof parsed.appearance?.animations === "boolean"
+        ? parsed.appearance.animations
+        : defaultAppearancePreferences.animations,
+      compactChats: typeof parsed.appearance?.compactChats === "boolean"
+        ? parsed.appearance.compactChats
+        : defaultAppearancePreferences.compactChats,
+    };
+    blockedDemoUsers = Array.isArray(parsed.blockedDemoUsers)
+      ? parsed.blockedDemoUsers.filter((id) => ["alexander", "maria"].includes(id))
+      : [];
+  } catch (error) {
+    console.error("Не удалось загрузить локальные настройки MIGO:", error);
+    showToast("Не удалось загрузить настройки. Используются начальные значения.");
+  }
+}
+
+function saveLocalSettings() {
+  try {
+    localStorage.setItem(settingsStorageKey, JSON.stringify({
+      privacy: privacyPreferences,
+      appearance: appearancePreferences,
+      blockedDemoUsers,
+    }));
+    return true;
+  } catch (error) {
+    console.error("Не удалось сохранить локальные настройки MIGO:", error);
+    showToast("Изменение применено, но браузер не смог его сохранить.");
+    return false;
+  }
+}
+
+function applyAppearancePreferences() {
+  document.body.dataset.textSize = appearancePreferences.textSize;
+  document.body.classList.toggle("no-animations", !appearancePreferences.animations);
+  document.body.classList.toggle("compact-chats", appearancePreferences.compactChats);
+}
+
 loadProfile();
 loadNotificationPreferences();
+loadLocalSettings();
 applyProfile();
+applyAppearancePreferences();
 
 function syncNotificationSwitches() {
   document.querySelectorAll(".setting-switch").forEach((button) => {
@@ -696,6 +773,116 @@ document.querySelectorAll(".setting-switch").forEach((button) => {
 
 document.querySelector("#notification-permission").addEventListener("click", () => {
   showToast("Push-уведомления пока не подключены. Разрешение iPhone не запрашивалось.");
+});
+
+const settingsPages = [
+  ["settings-account", "screen-account", "Аккаунт"],
+  ["settings-privacy", "screen-privacy", "Конфиденциальность"],
+  ["settings-security", "screen-security", "Безопасность"],
+  ["settings-appearance", "screen-appearance", "Внешний вид"],
+  ["settings-language", "screen-language", "Язык"],
+  ["settings-help", "screen-help", "Помощь и о приложении"],
+];
+
+settingsPages.forEach(([buttonId, screenId, title]) => {
+  document.querySelector(`#${buttonId}`).addEventListener("click", () => {
+    if (screenId === "screen-account") {
+      document.querySelector("#account-name-value").textContent = profileData.name;
+    }
+    if (screenId === "screen-privacy") {
+      document.querySelectorAll("[data-privacy-setting]").forEach((select) => {
+        select.value = privacyPreferences[select.dataset.privacySetting];
+      });
+      document.querySelectorAll(".block-user-row").forEach((row) => {
+        const isBlocked = blockedDemoUsers.includes(row.dataset.blockUser);
+        const button = row.querySelector(".block-user-button");
+        button.textContent = isBlocked ? "Разблокировать" : "Заблокировать";
+        button.setAttribute("aria-pressed", String(isBlocked));
+      });
+    }
+    if (screenId === "screen-appearance") {
+      document.querySelector("#text-size-setting").value = appearancePreferences.textSize;
+      document.querySelector("#animations-setting").setAttribute(
+        "aria-checked",
+        String(appearancePreferences.animations),
+      );
+      document.querySelector("#compact-chats-setting").setAttribute(
+        "aria-checked",
+        String(appearancePreferences.compactChats),
+      );
+    }
+    openSecondaryScreen(screenId, title);
+  });
+});
+
+document.querySelectorAll(".settings-page-back").forEach((button) => {
+  button.addEventListener("click", () => openTab("settings"));
+});
+
+document.querySelector("#account-edit-profile").addEventListener("click", () => {
+  document.querySelector("#edit-profile").click();
+});
+
+document.querySelector("#account-logout").addEventListener("click", () => {
+  showToast("В демо нет активного аккаунта для выхода.");
+});
+
+document.querySelectorAll("[data-privacy-setting]").forEach((select) => {
+  select.addEventListener("change", () => {
+    privacyPreferences[select.dataset.privacySetting] = select.value;
+    if (saveLocalSettings()) showToast("Настройка конфиденциальности сохранена локально.");
+  });
+});
+
+document.querySelectorAll(".block-user-button").forEach((button) => {
+  button.addEventListener("click", () => {
+    const userId = button.closest(".block-user-row").dataset.blockUser;
+    blockedDemoUsers = blockedDemoUsers.includes(userId)
+      ? blockedDemoUsers.filter((id) => id !== userId)
+      : [...blockedDemoUsers, userId];
+    const isBlocked = blockedDemoUsers.includes(userId);
+    button.textContent = isBlocked ? "Разблокировать" : "Заблокировать";
+    button.setAttribute("aria-pressed", String(isBlocked));
+    if (saveLocalSettings()) {
+      showToast(isBlocked ? "Демо-пользователь заблокирован локально." : "Демо-пользователь разблокирован локально.");
+    }
+  });
+});
+
+document.querySelector("#text-size-setting").addEventListener("change", (event) => {
+  appearancePreferences.textSize = event.target.value;
+  applyAppearancePreferences();
+  if (saveLocalSettings()) showToast("Размер текста сохранён.");
+});
+
+document.querySelector("#animations-setting").addEventListener("click", (event) => {
+  appearancePreferences.animations = !appearancePreferences.animations;
+  event.currentTarget.setAttribute("aria-checked", String(appearancePreferences.animations));
+  applyAppearancePreferences();
+  if (saveLocalSettings()) showToast("Настройка анимаций сохранена.");
+});
+
+document.querySelector("#compact-chats-setting").addEventListener("click", (event) => {
+  appearancePreferences.compactChats = !appearancePreferences.compactChats;
+  event.currentTarget.setAttribute("aria-checked", String(appearancePreferences.compactChats));
+  applyAppearancePreferences();
+  if (saveLocalSettings()) showToast("Вид списка чатов сохранён.");
+});
+
+document.querySelectorAll(".security-action").forEach((button) => {
+  button.addEventListener("click", () => {
+    const action = button.dataset.securityAction;
+    const messages = {
+      sessions: "Список сеансов появится после подключения настоящего аккаунта.",
+      confirmation: "SMS-подтверждение входа пока не подключено.",
+      protection: "Защита аккаунта требует серверной авторизации.",
+    };
+    showToast(messages[action]);
+  });
+});
+
+document.querySelector("#contact-support").addEventListener("click", () => {
+  showToast("Поддержка пока не подключена. Отправка обращения недоступна.");
 });
 
 document.querySelector("#profile-friends").addEventListener("click", () => {

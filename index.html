@@ -7,7 +7,7 @@
   <meta name="description" content="MIGO — демонстрационный интерфейс мессенджера.">
   <title>MIGO — Чаты</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=13">
+  <link rel="stylesheet" href="./style.css?v=14">
 </head>
 <body>
   <div class="app-shell">
@@ -451,17 +451,17 @@
         <div class="settings-group">
           <p class="group-title">АККАУНТ</p>
           <div class="card-list">
-            <button class="list-row demo-action" type="button" data-demo="Настройки аккаунта">
+            <button class="list-row" id="settings-account" type="button">
               <span class="row-icon account-icon" aria-hidden="true">◎</span>
               <span class="row-copy"><strong>Аккаунт</strong><small>Личные данные и MIGO ID</small></span>
               <span class="chevron" aria-hidden="true">›</span>
             </button>
-            <button class="list-row demo-action" type="button" data-demo="Настройки конфиденциальности">
+            <button class="list-row" id="settings-privacy" type="button">
               <span class="row-icon privacy-icon" aria-hidden="true">◈</span>
               <span class="row-copy"><strong>Конфиденциальность</strong><small>Кто может связаться с тобой</small></span>
               <span class="chevron" aria-hidden="true">›</span>
             </button>
-            <button class="list-row demo-action" type="button" data-demo="Настройки безопасности">
+            <button class="list-row" id="settings-security" type="button">
               <span class="row-icon security-icon" aria-hidden="true">⌑</span>
               <span class="row-copy"><strong>Безопасность</strong><small>Защита аккаунта</small></span>
               <span class="chevron" aria-hidden="true">›</span>
@@ -476,17 +476,17 @@
               <span class="row-copy"><strong>Уведомления</strong><small>Сообщения, звонки и звуки</small></span>
               <span class="chevron" aria-hidden="true">›</span>
             </button>
-            <button class="list-row demo-action" type="button" data-demo="Внешний вид">
+            <button class="list-row" id="settings-appearance" type="button">
               <span class="row-icon appearance-icon" aria-hidden="true">◐</span>
               <span class="row-copy"><strong>Внешний вид</strong><small>Тёмная тема включена</small></span>
               <span class="theme-indicator">OLED</span>
             </button>
-            <button class="list-row demo-action" type="button" data-demo="Язык приложения">
+            <button class="list-row" id="settings-language" type="button">
               <span class="row-icon language-icon" aria-hidden="true">文</span>
               <span class="row-copy"><strong>Язык</strong><small>Русский</small></span>
               <span class="chevron" aria-hidden="true">›</span>
             </button>
-            <button class="list-row demo-action" type="button" data-demo="Помощь и информация">
+            <button class="list-row" id="settings-help" type="button">
               <span class="row-icon help-icon" aria-hidden="true">?</span>
               <span class="row-copy"><strong>Помощь и о приложении</strong><small>MIGO · демоверсия</small></span>
               <span class="chevron" aria-hidden="true">›</span>
@@ -544,6 +544,163 @@
           <span class="chevron" aria-hidden="true">›</span>
         </button>
       </section>
+
+      <section class="screen hidden" id="screen-account" data-screen="account" aria-labelledby="account-title">
+        <header class="secondary-header">
+          <button class="back-button settings-page-back" type="button" aria-label="Назад к настройкам">‹</button>
+          <h1 id="account-title">Аккаунт</h1>
+        </header>
+        <div class="call-demo-banner">
+          <strong>Демо-аккаунт</strong>
+          <span>Настоящая регистрация и вход пока не подключены.</span>
+        </div>
+        <div class="card-list">
+          <div class="list-row account-detail-row">
+            <span class="row-copy"><strong>Имя</strong><small id="account-name-value">Пользователь MIGO</small></span>
+          </div>
+          <div class="list-row account-detail-row">
+            <span class="row-copy"><strong>MIGO ID</strong><small>@migo_demo</small></span>
+          </div>
+          <div class="list-row account-detail-row">
+            <span class="row-copy"><strong>Номер телефона</strong><small>Не подключён</small></span>
+          </div>
+        </div>
+        <button class="settings-primary-button" id="account-edit-profile" type="button">Изменить личные данные</button>
+        <button class="list-row account-logout" id="account-logout" type="button">
+          <span class="row-copy"><strong>Выйти из аккаунта</strong><small>Сейчас активного входа нет</small></span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </button>
+      </section>
+
+      <section class="screen hidden" id="screen-privacy" data-screen="privacy" aria-labelledby="privacy-title">
+        <header class="secondary-header">
+          <button class="back-button settings-page-back" type="button" aria-label="Назад к настройкам">‹</button>
+          <h1 id="privacy-title">Конфиденциальность</h1>
+        </header>
+        <div class="call-demo-banner">
+          <strong>Демо-настройки</strong>
+          <span>Выбор сохраняется на этом устройстве. Серверных аккаунтов пока нет.</span>
+        </div>
+        <div class="privacy-options">
+          <label class="privacy-option"><span><strong>Кто видит аватарку</strong><small>Доступ к фото профиля</small></span><select data-privacy-setting="avatar"><option value="everyone">Все</option><option value="friends">Только друзья</option><option value="nobody">Никто</option></select></label>
+          <label class="privacy-option"><span><strong>Кто видит статус</strong><small>Текст под именем</small></span><select data-privacy-setting="status"><option value="everyone">Все</option><option value="friends">Только друзья</option><option value="nobody">Никто</option></select></label>
+          <label class="privacy-option"><span><strong>Кто может писать</strong><small>Новые личные сообщения</small></span><select data-privacy-setting="messages"><option value="everyone">Все</option><option value="friends">Только друзья</option><option value="nobody">Никто</option></select></label>
+          <label class="privacy-option"><span><strong>Кто добавляет в группы</strong><small>Приглашения в групповые чаты</small></span><select data-privacy-setting="groups"><option value="everyone">Все</option><option value="friends">Только друзья</option><option value="nobody">Никто</option></select></label>
+          <label class="privacy-option"><span><strong>Кто может звонить</strong><small>Входящие аудио и видео</small></span><select data-privacy-setting="calls"><option value="everyone">Все</option><option value="friends">Только друзья</option><option value="nobody">Никто</option></select></label>
+        </div>
+        <div class="settings-group">
+          <p class="group-title">БЛОКИРОВКА · ДЕМО</p>
+          <div class="card-list">
+            <div class="list-row block-user-row" data-block-user="alexander">
+              <span class="row-copy"><strong>Александр</strong><small>@alexander_migo</small></span>
+              <button class="block-user-button" type="button">Заблокировать</button>
+            </div>
+            <div class="list-row block-user-row" data-block-user="maria">
+              <span class="row-copy"><strong>Мария</strong><small>@maria_migo</small></span>
+              <button class="block-user-button" type="button">Заблокировать</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen hidden" id="screen-security" data-screen="security" aria-labelledby="security-title">
+        <header class="secondary-header">
+          <button class="back-button settings-page-back" type="button" aria-label="Назад к настройкам">‹</button>
+          <h1 id="security-title">Безопасность</h1>
+        </header>
+        <div class="info-panel security-info">
+          <span class="panel-symbol" aria-hidden="true">⌑</span>
+          <strong>Аккаунт ещё не подключён</strong>
+          <p>Поэтому здесь нет активных сеансов или статуса защиты. Мы не показываем фиктивные данные безопасности.</p>
+        </div>
+        <div class="section-caption security-caption"><span>ЗАЩИТА АККАУНТА</span></div>
+        <div class="card-list">
+          <button class="list-row security-action" type="button" data-security-action="sessions">
+            <span class="row-icon security-icon" aria-hidden="true">▣</span>
+            <span class="row-copy"><strong>Активные сеансы</strong><small>Список появится после подключения входа</small></span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="list-row security-action" type="button" data-security-action="confirmation">
+            <span class="row-icon privacy-icon" aria-hidden="true">✓</span>
+            <span class="row-copy"><strong>Подтверждение входа</strong><small>SMS-проверка пока не подключена</small></span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="list-row security-action" type="button" data-security-action="protection">
+            <span class="row-icon account-icon" aria-hidden="true">◈</span>
+            <span class="row-copy"><strong>Защита аккаунта</strong><small>Требуется серверная авторизация</small></span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="screen hidden" id="screen-appearance" data-screen="appearance" aria-labelledby="appearance-title">
+        <header class="secondary-header">
+          <button class="back-button settings-page-back" type="button" aria-label="Назад к настройкам">‹</button>
+          <h1 id="appearance-title">Внешний вид</h1>
+        </header>
+        <div class="call-demo-banner">
+          <strong>OLED Black</strong>
+          <span>Основная чёрная тема MIGO всегда включена.</span>
+        </div>
+        <div class="appearance-size-card">
+          <span><strong>Размер текста</strong><small>Настрой размер текста интерфейса</small></span>
+          <select id="text-size-setting" aria-label="Размер текста">
+            <option value="small">Маленький</option>
+            <option value="standard">Обычный</option>
+            <option value="large">Большой</option>
+          </select>
+        </div>
+        <div class="card-list appearance-options">
+          <div class="list-row notification-row">
+            <span class="row-copy"><strong>Анимации</strong><small>Переходы между экранами</small></span>
+            <button class="setting-switch" id="animations-setting" type="button" role="switch" aria-checked="true" aria-label="Анимации">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+          <div class="list-row notification-row">
+            <span class="row-copy"><strong>Компактный список чатов</strong><small>Уменьшить высоту строк</small></span>
+            <button class="setting-switch" id="compact-chats-setting" type="button" role="switch" aria-checked="false" aria-label="Компактный список чатов">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+        <p class="profile-storage-note">Настройки оформления сохраняются только в этом браузере.</p>
+      </section>
+
+      <section class="screen hidden" id="screen-language" data-screen="language" aria-labelledby="language-title">
+        <header class="secondary-header">
+          <button class="back-button settings-page-back" type="button" aria-label="Назад к настройкам">‹</button>
+          <h1 id="language-title">Язык</h1>
+        </header>
+        <div class="call-demo-banner">
+          <strong>Язык интерфейса</strong>
+          <span>Сейчас MIGO полностью доступен на русском. Английский перевод ещё не готов.</span>
+        </div>
+        <div class="card-list">
+          <div class="list-row language-choice selected-language"><span class="row-copy"><strong>Русский</strong><small>Текущий язык</small></span><span class="language-check">✓</span></div>
+          <div class="list-row language-choice disabled-language"><span class="row-copy"><strong>English</strong><small>Перевод в разработке</small></span><span class="theme-indicator">СКОРО</span></div>
+        </div>
+      </section>
+
+      <section class="screen hidden" id="screen-help" data-screen="help" aria-labelledby="help-title">
+        <header class="secondary-header">
+          <button class="back-button settings-page-back" type="button" aria-label="Назад к настройкам">‹</button>
+          <h1 id="help-title">Помощь и о приложении</h1>
+        </header>
+        <div class="section-caption"><span>ЧАСТЫЕ ВОПРОСЫ</span></div>
+        <div class="faq-list">
+          <details class="faq-item"><summary>Сообщения отправляются настоящим пользователям?</summary><p>Нет. Сейчас это демонстрационный интерфейс, а сообщения остаются только на экране до перезагрузки.</p></details>
+          <details class="faq-item"><summary>Звонки используют камеру или микрофон?</summary><p>Нет. Экраны звонков — макет. Сервер и WebRTC ещё не подключены.</p></details>
+          <details class="faq-item"><summary>Где хранятся изменения профиля?</summary><p>Имя, статус и выбранные настройки хранятся локально в браузере на этом устройстве.</p></details>
+        </div>
+        <div class="section-caption help-subtitle"><span>ИНФОРМАЦИЯ</span></div>
+        <div class="info-panel about-panel">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <strong>MIGO · демонстрационная версия</strong>
+          <p>Интерфейс мессенджера в разработке. Аккаунты, обмен сообщениями, push-уведомления и звонки пока не подключены.</p>
+        </div>
+        <button class="settings-primary-button" id="contact-support" type="button">Сообщить о проблеме</button>
+      </section>
     </main>
 
     <nav class="bottom-nav" aria-label="Основная навигация">
@@ -563,6 +720,6 @@
   </div>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-  <script src="./app.js?v=13"></script>
+  <script src="./app.js?v=14"></script>
 </body>
 </html>
