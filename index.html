@@ -7,7 +7,7 @@
   <meta name="description" content="MIGO — демонстрационный интерфейс мессенджера.">
   <title>MIGO — Чаты</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=16">
+  <link rel="stylesheet" href="./style.css?v=17">
 </head>
 <body>
   <div class="app-shell">
@@ -166,7 +166,7 @@
             <button class="conversation-action" id="conversation-video-call" type="button" aria-label="Демо видеозвонок" title="Демо видеозвонок">
               <span aria-hidden="true">▣</span>
             </button>
-            <button class="conversation-action demo-action" type="button" aria-label="Действия с чатом" title="Действия с чатом" data-demo="Действия с чатом">
+            <button class="conversation-action" id="conversation-actions" type="button" aria-label="Действия с чатом" title="Действия с чатом" aria-controls="chat-actions-overlay" aria-expanded="false">
               <span aria-hidden="true">⋯</span>
             </button>
           </div>
@@ -849,6 +849,28 @@
       </section>
     </div>
 
+    <div class="chat-actions-overlay hidden" id="chat-actions-overlay">
+      <section class="chat-actions-dialog" role="dialog" aria-modal="true" aria-labelledby="chat-actions-title" aria-describedby="chat-actions-description">
+        <div class="chat-actions-heading">
+          <h2 id="chat-actions-title">Действия с чатом</h2>
+          <button class="chat-actions-close" id="chat-actions-close" type="button" aria-label="Закрыть">×</button>
+        </div>
+        <div id="chat-actions-menu">
+          <p id="chat-actions-description">Действия применяются только к локальной демо-переписке.</p>
+          <button class="chat-action-option" id="chat-action-clear" type="button"><span aria-hidden="true">⌫</span>Очистить историю</button>
+          <button class="chat-action-option chat-action-danger hidden" id="chat-action-delete" type="button"><span aria-hidden="true">▱</span>Удалить локальный чат</button>
+          <button class="chat-action-cancel" id="chat-actions-cancel" type="button">Отмена</button>
+        </div>
+        <div class="hidden" id="chat-action-confirmation">
+          <p id="chat-action-confirmation-text"></p>
+          <div class="chat-action-confirmation-buttons">
+            <button class="secondary-button" id="chat-action-back" type="button">Назад</button>
+            <button class="settings-primary-button chat-action-danger-button" id="chat-action-confirm" type="button">Подтвердить</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <nav class="bottom-nav" aria-label="Основная навигация">
       <button class="nav-item" type="button" data-tab="settings" aria-label="Настройки">
         <span class="nav-icon" aria-hidden="true">⚙</span><span>Настройки</span>
@@ -866,6 +888,6 @@
   </div>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-  <script src="./app.js?v=16"></script>
+  <script src="./app.js?v=17"></script>
 </body>
 </html>

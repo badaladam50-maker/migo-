@@ -2591,3 +2591,123 @@ body.secondary-screen #screen-nft-reveal {
     font-size: 38px;
   }
 }
+
+.chat-actions-overlay {
+  position: fixed;
+  z-index: 21;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 0 calc(10px + env(safe-area-inset-bottom));
+  background: #000a;
+  backdrop-filter: blur(6px);
+}
+
+.chat-actions-dialog {
+  width: min(100%, 680px);
+  padding: 17px 16px 14px;
+  border: 1px solid #303030;
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: #101010;
+  box-shadow: 0 -12px 50px #0008;
+}
+
+.chat-actions-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chat-actions-heading h2 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-actions-close {
+  width: 35px;
+  height: 35px;
+  flex: 0 0 35px;
+  border: 1px solid #333;
+  border-radius: 50%;
+  background: #191919;
+  color: #b7b7bf;
+  cursor: pointer;
+  font-size: 22px;
+}
+
+#chat-actions-description,
+#chat-action-confirmation-text {
+  margin: 8px 0 14px;
+  color: #8d8d95;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.chat-action-option,
+.chat-action-cancel {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #161616;
+  color: #e7e7eb;
+  cursor: pointer;
+  font-size: 12px;
+  text-align: left;
+}
+
+.chat-action-option + .chat-action-option,
+.chat-action-option + .chat-action-cancel {
+  margin-top: 8px;
+}
+
+.chat-action-option > span {
+  width: 22px;
+  color: #a4d3ff;
+  font-size: 17px;
+  text-align: center;
+}
+
+.chat-action-danger {
+  color: #ff9a94;
+}
+
+.chat-action-danger > span {
+  color: #ff8585;
+}
+
+.chat-action-cancel {
+  justify-content: center;
+  margin-top: 14px;
+  background: #1b1b1b;
+  color: #a8a8af;
+  text-align: center;
+}
+
+.chat-action-confirmation-buttons {
+  display: flex;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.chat-action-confirmation-buttons button {
+  flex: 1;
+  margin: 0;
+}
+
+.chat-action-danger-button {
+  border-color: #6a2a2a;
+  background: #301414;
+  color: #ffaaaa;
+}

@@ -565,9 +565,13 @@ function createChatRow(chat) {
   preview.className = "chat-preview";
   const previewText = document.createElement("span");
   const latestMessage = getLatestMessage(chat.id);
-  time.textContent = latestMessage?.time || "Сейчас";
+  const historyWasCleared = Object.prototype.hasOwnProperty.call(messagesByChat, chat.id)
+    && messagesByChat[chat.id].length === 0;
+  time.textContent = latestMessage?.time || (historyWasCleared ? "" : "Сейчас");
   previewText.textContent = latestMessage?.text
-    || (chat.type === "group" ? `Группа · ${chat.memberNames.length} участ.` : "Новый чат");
+    || (historyWasCleared
+      ? "История очищена"
+      : (chat.type === "group" ? `Группа · ${chat.memberNames.length} участ.` : "Новый чат"));
   title.append(name, time);
   preview.append(previewText);
   copy.append(title, preview);
@@ -592,9 +596,13 @@ function restoreSavedChats() {
   });
   chatList.querySelectorAll(".chat-row").forEach((row) => {
     const latestMessage = getLatestMessage(row.dataset.chatId);
-    if (!latestMessage) return;
-    row.querySelector(".chat-preview > span:first-child").textContent = latestMessage.text;
-    row.querySelector(".chat-title time").textContent = latestMessage.time;
+    if (latestMessage) {
+      row.querySelector(".chat-preview > span:first-child").textContent = latestMessage.text;
+      row.querySelector(".chat-title time").textContent = latestMessage.time;
+    } else if (Object.prototype.hasOwnProperty.call(messagesByChat, row.dataset.chatId)) {
+      row.querySelector(".chat-preview > span:first-child").textContent = "История очищена";
+      row.querySelector(".chat-title time").textContent = "";
+    }
   });
   chatRows = document.querySelectorAll(".chat-row");
 }
@@ -623,6 +631,75 @@ function sendDemoMessage(event) {
   if (!activeRow) return;
   activeRow.querySelector(".chat-preview > span:first-child").textContent = text;
   activeRow.querySelector(".chat-title time").textContent = time;
+}
+
+let pendingChatAction = null;
+
+function openChatActions() {
+  if (!activeChatId) return;
+  const chatName = document.querySelector("#conversation-name").textContent;
+  document.querySelector("#chat-actions-title").textContent = `Действия: ${chatName}`;
+  document.querySelector("#chat-action-delete").classList.toggle(
+    "hidden",
+    !savedChats.some((chat) => chat.id === activeChatId),
+  );
+  document.querySelector("#chat-actions-menu").classList.remove("hidden");
+  document.querySelector("#chat-action-confirmation").classList.add("hidden");
+  document.querySelector(".chat-actions-dialog").setAttribute("aria-describedby", "chat-actions-description");
+  document.querySelector("#conversation-actions").setAttribute("aria-expanded", "true");
+  document.querySelector("#chat-actions-overlay").classList.remove("hidden");
+  document.querySelector("#chat-actions-close").focus();
+}
+
+function closeChatActions(restoreFocus = true) {
+  document.querySelector("#chat-actions-overlay").classList.add("hidden");
+  document.querySelector("#conversation-actions").setAttribute("aria-expanded", "false");
+  pendingChatAction = null;
+  if (restoreFocus && activeChatId) document.querySelector("#conversation-actions").focus();
+}
+
+function requestChatAction(action) {
+  if (!["clear", "delete"].includes(action) || !activeChatId) return;
+  if (action === "delete" && !savedChats.some((chat) => chat.id === activeChatId)) return;
+  pendingChatAction = action;
+  document.querySelector("#chat-actions-menu").classList.add("hidden");
+  document.querySelector("#chat-action-confirmation").classList.remove("hidden");
+  document.querySelector(".chat-actions-dialog").setAttribute("aria-describedby", "chat-action-confirmation-text");
+  document.querySelector("#chat-action-confirmation-text").textContent = action === "clear"
+    ? `Очистить всю историю чата «${document.querySelector("#conversation-name").textContent}» на этом устройстве?`
+    : `Удалить чат «${document.querySelector("#conversation-name").textContent}» и его историю с этого устройства?`;
+  document.querySelector("#chat-action-confirm").textContent = action === "clear" ? "Очистить историю" : "Удалить чат";
+  document.querySelector("#chat-action-confirm").focus();
+}
+
+function confirmChatAction() {
+  if (!activeChatId || !pendingChatAction) return;
+  const chatId = activeChatId;
+  if (pendingChatAction === "clear") {
+    const nextMessages = { ...messagesByChat, [chatId]: [] };
+    if (!saveDemoConversations(savedChats, nextMessages)) return;
+    renderMessages(chatId);
+    const row = document.querySelector(`#chat-list [data-chat-id="${chatId}"]`);
+    if (row) {
+      row.querySelector(".chat-preview > span:first-child").textContent = "История очищена";
+      row.querySelector(".chat-title time").textContent = "";
+    }
+    closeChatActions();
+    showToast("История очищена только в этом браузере.");
+    return;
+  }
+
+  const nextChats = savedChats.filter((chat) => chat.id !== chatId);
+  if (nextChats.length === savedChats.length) return;
+  const nextMessages = { ...messagesByChat };
+  delete nextMessages[chatId];
+  if (!saveDemoConversations(nextChats, nextMessages)) return;
+  document.querySelector(`#chat-list [data-chat-id="${chatId}"]`)?.remove();
+  chatRows = document.querySelectorAll(".chat-row");
+  activeChatId = null;
+  closeChatActions(false);
+  openTab("chats");
+  showToast("Локальный демо-чат удалён.");
 }
 
 function openSecondaryScreen(screenId, title) {
@@ -850,6 +927,27 @@ chatSearch.addEventListener("input", () => {
 
 document.querySelector("#conversation-back").addEventListener("click", () => openTab("chats"));
 document.querySelector("#message-form").addEventListener("submit", sendDemoMessage);
+document.querySelector("#conversation-actions").addEventListener("click", openChatActions);
+document.querySelector("#chat-actions-close").addEventListener("click", () => closeChatActions());
+document.querySelector("#chat-actions-cancel").addEventListener("click", () => closeChatActions());
+document.querySelector("#chat-action-clear").addEventListener("click", () => requestChatAction("clear"));
+document.querySelector("#chat-action-delete").addEventListener("click", () => requestChatAction("delete"));
+document.querySelector("#chat-action-back").addEventListener("click", () => {
+  pendingChatAction = null;
+  document.querySelector("#chat-action-confirmation").classList.add("hidden");
+  document.querySelector("#chat-actions-menu").classList.remove("hidden");
+  document.querySelector(".chat-actions-dialog").setAttribute("aria-describedby", "chat-actions-description");
+  document.querySelector("#chat-action-clear").focus();
+});
+document.querySelector("#chat-action-confirm").addEventListener("click", confirmChatAction);
+document.querySelector("#chat-actions-overlay").addEventListener("click", (event) => {
+  if (event.target.id === "chat-actions-overlay") closeChatActions();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !document.querySelector("#chat-actions-overlay").classList.contains("hidden")) {
+    closeChatActions();
+  }
+});
 
 document.querySelector("#attachment-toggle").addEventListener("click", () => {
   const isOpening = attachmentMenu.classList.contains("hidden");
