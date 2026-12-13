@@ -7,7 +7,7 @@
   <meta name="description" content="MIGO — демонстрационный интерфейс мессенджера.">
   <title>MIGO — Чаты</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="stylesheet" href="./style.css?v=4">
 </head>
 <body>
   <div class="app-shell">
@@ -71,6 +71,42 @@
         <div class="demo-note">
           <span class="note-icon" aria-hidden="true">✦</span>
           <span><strong>Демонстрационный режим</strong><small>Сообщения не отправляются собеседникам</small></span>
+        </div>
+      </section>
+
+      <section class="screen hidden" id="screen-new-chat" data-screen="new-chat" aria-labelledby="new-chat-title">
+        <header class="secondary-header">
+          <button class="back-button" id="new-chat-back" type="button" aria-label="Назад к чатам">‹</button>
+          <h1 id="new-chat-title">Новое сообщение</h1>
+        </header>
+
+        <label class="search-field friend-search" for="friend-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="friend-search" type="search" placeholder="Имя или MIGO ID" autocomplete="off">
+        </label>
+
+        <button class="create-group-row" id="create-group" type="button">
+          <span class="create-group-icon" aria-hidden="true">＋</span>
+          <span><strong>Создать группу</strong><small>Выбрать несколько участников</small></span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </button>
+
+        <div class="section-caption"><span>ДРУЗЬЯ</span><span>Демо-контакты</span></div>
+        <div class="friend-list" id="friend-list">
+          <button class="friend-row" type="button" data-chat-id="maria" data-chat-name="Мария" data-chat-initial="М" data-chat-avatar="avatar-pink" data-migo-id="@maria_migo">
+            <span class="avatar avatar-pink">М</span>
+            <span class="row-copy"><strong>Мария</strong><small>@maria_migo</small></span>
+            <span class="online-dot" aria-label="В сети"></span>
+          </button>
+          <button class="friend-row" type="button" data-chat-id="danil" data-chat-name="Даниил" data-chat-initial="Д" data-chat-avatar="avatar-green" data-migo-id="@danil_migo">
+            <span class="avatar avatar-green">Д</span>
+            <span class="row-copy"><strong>Даниил</strong><small>@danil_migo</small></span>
+          </button>
+        </div>
+        <div class="empty-state hidden" id="empty-friends">
+          <span class="empty-icon" aria-hidden="true">⌕</span>
+          <strong>Пользователь не найден</strong>
+          <span>Попробуй изменить имя или MIGO ID</span>
         </div>
       </section>
 
@@ -252,6 +288,6 @@
   </div>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-  <script src="./app.js?v=2"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>

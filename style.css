@@ -248,6 +248,16 @@ h1 {
   color: #d9c2ff;
 }
 
+.avatar-pink {
+  background: linear-gradient(145deg, #8a3d66, #34202d);
+  color: #ffc2df;
+}
+
+.avatar-green {
+  background: linear-gradient(145deg, #3d8067, #1c3229);
+  color: #bbefda;
+}
+
 .chat-copy,
 .row-copy {
   min-width: 0;
@@ -664,6 +674,109 @@ h1 {
 body.in-conversation .app-shell {
   min-height: 100dvh;
   padding: env(safe-area-inset-top) 0 0;
+}
+
+body.secondary-screen .app-shell {
+  min-height: 100dvh;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 20px);
+}
+
+body.secondary-screen .bottom-nav {
+  display: none;
+}
+
+.secondary-header {
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 -20px 14px;
+  padding: 8px 13px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.secondary-header h1 {
+  font-size: 21px;
+  letter-spacing: -.55px;
+}
+
+.friend-search {
+  margin: 8px 0 18px;
+}
+
+.create-group-row {
+  width: 100%;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
+  padding: 10px 12px;
+  border: 1px solid #18334c;
+  border-radius: 17px;
+  background: #0a1117;
+  text-align: left;
+  cursor: pointer;
+}
+
+.create-group-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--blue);
+  color: white;
+  font-size: 22px;
+}
+
+.create-group-row > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.create-group-row strong {
+  font-size: 13px;
+}
+
+.create-group-row small {
+  color: #85858d;
+  font-size: 10px;
+}
+
+.friend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.friend-row {
+  width: 100%;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--card);
+  text-align: left;
+  cursor: pointer;
+}
+
+.friend-row:hover {
+  border-color: #383838;
+  background: #141414;
+}
+
+.friend-row .online-dot {
+  align-self: center;
+  margin: 0;
 }
 
 body.in-conversation .topbar,

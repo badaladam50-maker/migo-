@@ -2,7 +2,7 @@ const navButtons = document.querySelectorAll(".nav-item");
 const screens = document.querySelectorAll(".screen");
 const chatSearchWrap = document.querySelector("#chat-search-wrap");
 const chatSearch = document.querySelector("#chat-search");
-const chatRows = document.querySelectorAll(".chat-row");
+let chatRows = document.querySelectorAll(".chat-row");
 const emptySearch = document.querySelector("#empty-search");
 const conversation = document.querySelector("#screen-conversation");
 const messageHistory = document.querySelector("#message-history");
@@ -39,6 +39,7 @@ function showToast(message) {
 
 function openTab(tabName) {
   document.body.classList.remove("in-conversation");
+  document.body.classList.remove("secondary-screen");
   navButtons.forEach((button) => {
     const isActive = button.dataset.tab === tabName;
     button.classList.toggle("active", isActive);
@@ -128,6 +129,59 @@ function sendDemoMessage(event) {
   activeRow.querySelector(".chat-title time").textContent = time;
 }
 
+function openSecondaryScreen(screenId, title) {
+  document.body.classList.remove("in-conversation");
+  document.body.classList.add("secondary-screen");
+  screens.forEach((screen) => {
+    screen.classList.toggle("hidden", screen.id !== screenId);
+  });
+  navButtons.forEach((button) => button.classList.remove("active"));
+  document.title = `MIGO — ${title}`;
+  window.scrollTo({ top: 0 });
+}
+
+function ensureChatRow(friendRow) {
+  let chatRow = document.querySelector(`#chat-list [data-chat-id="${friendRow.dataset.chatId}"]`);
+  if (chatRow) return chatRow;
+
+  chatRow = document.createElement("button");
+  chatRow.className = "chat-row";
+  chatRow.type = "button";
+  chatRow.dataset.chatId = friendRow.dataset.chatId;
+  chatRow.dataset.chatName = friendRow.dataset.chatName;
+  chatRow.dataset.chatInitial = friendRow.dataset.chatInitial;
+  chatRow.dataset.chatAvatar = friendRow.dataset.chatAvatar;
+
+  const avatar = document.createElement("span");
+  avatar.className = `avatar ${friendRow.dataset.chatAvatar}`;
+  avatar.textContent = friendRow.dataset.chatInitial;
+
+  const copy = document.createElement("span");
+  copy.className = "chat-copy";
+  const title = document.createElement("span");
+  title.className = "chat-title";
+  const name = document.createElement("strong");
+  name.textContent = friendRow.dataset.chatName;
+  const time = document.createElement("time");
+  time.textContent = "Сейчас";
+  title.append(name, time);
+  const preview = document.createElement("span");
+  preview.className = "chat-preview";
+  const previewText = document.createElement("span");
+  previewText.textContent = "Новый чат";
+  preview.append(previewText);
+  copy.append(title, preview);
+
+  chatRow.append(avatar, copy);
+  document.querySelector("#chat-list").prepend(chatRow);
+  chatRow.addEventListener("click", () => openConversation(chatRow));
+  messagesByChat[friendRow.dataset.chatId] = [
+    { from: "them", text: "Начните новую переписку", time: "Сейчас" },
+  ];
+  chatRows = document.querySelectorAll(".chat-row");
+  return chatRow;
+}
+
 navButtons.forEach((button) => {
   button.addEventListener("click", () => openTab(button.dataset.tab));
 });
@@ -178,6 +232,34 @@ document.querySelectorAll(".attachment-option").forEach((button) => {
 
 document.querySelector("#voice-message").addEventListener("click", () => {
   showToast("Запись голосовых сообщений пока не подключена. Микрофон не используется.");
+});
+
+document.querySelector("#new-chat").addEventListener("click", () => {
+  openSecondaryScreen("screen-new-chat", "Новое сообщение");
+});
+
+document.querySelector("#new-chat-back").addEventListener("click", () => openTab("chats"));
+
+document.querySelector("#friend-search").addEventListener("input", () => {
+  const query = document.querySelector("#friend-search").value.trim().toLocaleLowerCase("ru");
+  let visibleCount = 0;
+  document.querySelectorAll(".friend-row").forEach((row) => {
+    const matches = row.textContent.toLocaleLowerCase("ru").includes(query);
+    row.classList.toggle("hidden", !matches);
+    if (matches) visibleCount += 1;
+  });
+  document.querySelector("#empty-friends").classList.toggle("hidden", visibleCount > 0);
+});
+
+document.querySelectorAll(".friend-row").forEach((friendRow) => {
+  friendRow.addEventListener("click", () => {
+    const chatRow = ensureChatRow(friendRow);
+    openConversation(chatRow);
+  });
+});
+
+document.querySelector("#create-group").addEventListener("click", () => {
+  showToast("Создание группы пока не подключено.");
 });
 
 document.querySelectorAll(".demo-action").forEach((button) => {
