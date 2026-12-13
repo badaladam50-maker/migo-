@@ -9,6 +9,12 @@ const messageHistory = document.querySelector("#message-history");
 const messageInput = document.querySelector("#message-input");
 const attachmentMenu = document.querySelector("#attachment-menu");
 const toast = document.querySelector("#toast");
+const profileStorageKey = "migo-demo-profile";
+const defaultProfile = {
+  name: "Пользователь MIGO",
+  status: "Рад знакомству",
+  avatar: null,
+};
 const tabTitles = {
   settings: "Настройки",
   calls: "Звонки",
@@ -29,6 +35,8 @@ const messagesByChat = {
 
 let toastTimeout;
 let activeChatId = null;
+let profileData = { ...defaultProfile };
+let pendingAvatar = null;
 
 function showToast(message) {
   window.clearTimeout(toastTimeout);
@@ -36,6 +44,43 @@ function showToast(message) {
   toast.classList.remove("hidden");
   toastTimeout = window.setTimeout(() => toast.classList.add("hidden"), 3200);
 }
+
+function setAvatar(element, imageData, fallbackInitial) {
+  element.style.backgroundImage = imageData ? `url("${imageData}")` : "";
+  element.textContent = imageData ? "" : fallbackInitial;
+}
+
+function applyProfile() {
+  document.querySelector("#profile-display-name").textContent = profileData.name;
+  document.querySelector("#profile-display-status").textContent = profileData.status || "Статус не указан";
+  const initial = Array.from(profileData.name.trim())[0]?.toLocaleUpperCase("ru") || "M";
+  setAvatar(document.querySelector("#profile-avatar"), profileData.avatar, initial);
+}
+
+function loadProfile() {
+  try {
+    const savedProfile = localStorage.getItem(profileStorageKey);
+    if (!savedProfile) return;
+
+    const parsed = JSON.parse(savedProfile);
+    if (!parsed || typeof parsed !== "object") throw new Error("Профиль имеет неверный формат.");
+    profileData = {
+      name: typeof parsed.name === "string" && parsed.name.trim()
+        ? parsed.name.trim().slice(0, 40)
+        : defaultProfile.name,
+      status: typeof parsed.status === "string" ? parsed.status.slice(0, 80) : defaultProfile.status,
+      avatar: typeof parsed.avatar === "string" && parsed.avatar.startsWith("data:image/")
+        ? parsed.avatar
+        : null,
+    };
+  } catch (error) {
+    console.error("Не удалось загрузить локальный профиль MIGO:", error);
+    showToast("Не удалось загрузить сохранённый профиль. Показаны начальные данные.");
+  }
+}
+
+loadProfile();
+applyProfile();
 
 function openTab(tabName) {
   document.body.classList.remove("in-conversation");
@@ -500,6 +545,93 @@ document.querySelector("#create-group-submit").addEventListener("click", () => {
 });
 
 let activeFriendRow = null;
+
+document.querySelector("#edit-profile").addEventListener("click", () => {
+  pendingAvatar = profileData.avatar;
+  document.querySelector("#edit-profile-name").value = profileData.name;
+  document.querySelector("#edit-profile-status").value = profileData.status;
+  document.querySelector("#edit-profile-id").textContent = "@migo_demo";
+  const initial = Array.from(profileData.name.trim())[0]?.toLocaleUpperCase("ru") || "M";
+  setAvatar(document.querySelector("#edit-avatar-preview"), pendingAvatar, initial);
+  openSecondaryScreen("screen-profile-edit", "Редактировать профиль");
+});
+
+document.querySelector("#profile-edit-back").addEventListener("click", () => openTab("profile"));
+
+document.querySelector("#choose-avatar").addEventListener("click", () => {
+  document.querySelector("#avatar-file").click();
+});
+
+document.querySelector("#avatar-file").addEventListener("change", (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const supportedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+  if (!supportedTypes.includes(file.type)) {
+    showToast("Выбери изображение JPG, PNG, WebP или GIF.");
+    event.target.value = "";
+    return;
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    showToast("Фото должно быть меньше 2 МБ.");
+    event.target.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.addEventListener("load", () => {
+    if (typeof reader.result !== "string") {
+      showToast("Не удалось прочитать это изображение.");
+      return;
+    }
+    pendingAvatar = reader.result;
+    const name = document.querySelector("#edit-profile-name").value.trim();
+    const initial = Array.from(name)[0]?.toLocaleUpperCase("ru") || "M";
+    setAvatar(document.querySelector("#edit-avatar-preview"), pendingAvatar, initial);
+  });
+  reader.addEventListener("error", () => {
+    showToast("Не удалось прочитать это изображение.");
+  });
+  reader.readAsDataURL(file);
+});
+
+document.querySelector("#remove-avatar").addEventListener("click", () => {
+  pendingAvatar = null;
+  const name = document.querySelector("#edit-profile-name").value.trim();
+  const initial = Array.from(name)[0]?.toLocaleUpperCase("ru") || "M";
+  setAvatar(document.querySelector("#edit-avatar-preview"), null, initial);
+  document.querySelector("#avatar-file").value = "";
+});
+
+document.querySelector("#edit-profile-name").addEventListener("input", (event) => {
+  if (pendingAvatar) return;
+  const initial = Array.from(event.target.value.trim())[0]?.toLocaleUpperCase("ru") || "M";
+  setAvatar(document.querySelector("#edit-avatar-preview"), null, initial);
+});
+
+document.querySelector("#profile-edit-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = document.querySelector("#edit-profile-name").value.trim();
+  const status = document.querySelector("#edit-profile-status").value.trim();
+  if (!name) {
+    showToast("Введи имя, чтобы сохранить профиль.");
+    document.querySelector("#edit-profile-name").focus();
+    return;
+  }
+
+  const updatedProfile = { name, status, avatar: pendingAvatar };
+  try {
+    localStorage.setItem(profileStorageKey, JSON.stringify(updatedProfile));
+  } catch (error) {
+    console.error("Не удалось сохранить локальный профиль MIGO:", error);
+    showToast("Не удалось сохранить изменения в браузере. Попробуй освободить место и повторить.");
+    return;
+  }
+
+  profileData = updatedProfile;
+  applyProfile();
+  openTab("profile");
+  showToast("Профиль сохранён на этом устройстве.");
+});
 
 document.querySelector("#profile-friends").addEventListener("click", () => {
   openSecondaryScreen("screen-friends", "Друзья");

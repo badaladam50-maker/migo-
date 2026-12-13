@@ -237,6 +237,8 @@ h1 {
   border-radius: 17px;
   font-size: 19px;
   font-weight: 700;
+  background-position: center;
+  background-size: cover;
 }
 
 .avatar-blue {
@@ -511,6 +513,112 @@ h1 {
   height: 6px;
 }
 
+.profile-edit-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.edit-avatar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 25px;
+}
+
+.edit-avatar-preview {
+  margin-bottom: 3px;
+}
+
+.secondary-button {
+  min-height: 39px;
+  padding: 0 15px;
+  border: 1px solid #1d5b8f;
+  border-radius: 12px;
+  background: #102a40;
+  color: #a4d3ff;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.text-button {
+  border: 0;
+  background: transparent;
+  color: #8e9ba8;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.profile-input-label {
+  margin: 0 2px 7px;
+  color: #a4a4ab;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.profile-text-input {
+  width: 100%;
+  height: 46px;
+  margin-bottom: 18px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  outline: 0;
+  background: var(--card);
+  color: var(--text);
+  font-size: 16px;
+}
+
+.profile-text-input:focus {
+  border-color: #31597c;
+}
+
+.profile-id-card {
+  min-height: 61px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 1px 0 21px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--panel);
+}
+
+.profile-id-card > span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.profile-id-card strong {
+  font-size: 11px;
+}
+
+.profile-id-card small {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.profile-id-card code {
+  color: #8bc6ff;
+  font-size: 11px;
+}
+
+.profile-save-button {
+  margin-top: 3px;
+}
+
+.profile-storage-note {
+  margin: 11px 8px 0;
+  color: #73737b;
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+
 .row-icon {
   width: 40px;
   height: 40px;
@@ -686,6 +794,7 @@ body.secondary-screen #screen-new-chat,
 body.secondary-screen #screen-create-group,
 body.secondary-screen #screen-friends,
 body.secondary-screen #screen-friend-profile,
+body.secondary-screen #screen-profile-edit,
 body.secondary-screen #screen-call-picker {
   width: 100%;
   min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
