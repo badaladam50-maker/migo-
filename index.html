@@ -1,47 +1,218 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
-  <title>MIGO</title>
+  <meta name="description" content="MIGO — демонстрационный интерфейс мессенджера.">
+  <title>MIGO — Чаты</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="MIGO, чаты">
+        <span class="brand-mark">M</span>
+        <span>MIGO<span class="brand-dot">.</span></span>
+      </a>
+      <span class="demo-label">ДЕМО</span>
+    </header>
 
-  <header>
-    <h1>MIGO<span>.</span></h1>
-    <p>Твой мир общения</p>
-  </header>
+    <main id="main-content">
+      <section class="screen" id="screen-chats" data-screen="chats" aria-labelledby="chats-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">ТВОЁ ОБЩЕНИЕ</p>
+            <h1 id="chats-title">Чаты</h1>
+          </div>
+          <div class="heading-actions">
+            <button class="icon-button" id="search-toggle" type="button" aria-label="Найти чат" title="Найти чат">
+              <span aria-hidden="true">⌕</span>
+            </button>
+            <button class="icon-button compose-button" id="new-chat" type="button" aria-label="Новое сообщение" title="Новое сообщение">
+              <span aria-hidden="true">＋</span>
+            </button>
+          </div>
+        </div>
 
-  <main>
-    <h2>Чаты</h2>
+        <label class="search-field hidden" id="chat-search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input id="chat-search" type="search" placeholder="Поиск по чатам" autocomplete="off">
+        </label>
 
-    <div class="chat">
-      <div class="avatar">A</div>
-      <div>
-        <b>Александр</b>
-        <p>Привет! 👋</p>
-      </div>
-    </div>
+        <div class="section-caption">
+          <span>СООБЩЕНИЯ</span>
+          <span class="online-note"><i></i> всё спокойно</span>
+        </div>
+        <div class="chat-list" id="chat-list">
+          <button class="chat-row demo-action" type="button" data-demo="Открытие переписки">
+            <span class="avatar avatar-blue">А</span>
+            <span class="chat-copy">
+              <span class="chat-title"><strong>Александр</strong><time>12:42</time></span>
+              <span class="chat-preview"><span>Привет! Как дела?</span><span class="unread-count">2</span></span>
+            </span>
+            <span class="online-dot" aria-label="В сети"></span>
+          </button>
+          <button class="chat-row demo-action" type="button" data-demo="Открытие переписки">
+            <span class="avatar avatar-violet">M</span>
+            <span class="chat-copy">
+              <span class="chat-title"><strong>MIGO Team</strong><time>Вчера</time></span>
+              <span class="chat-preview"><span>Добро пожаловать в MIGO!</span></span>
+            </span>
+          </button>
+          <div class="empty-state hidden" id="empty-search">
+            <span class="empty-icon" aria-hidden="true">⌕</span>
+            <strong>Ничего не найдено</strong>
+            <span>Попробуй изменить запрос</span>
+          </div>
+        </div>
 
-    <div class="chat">
-      <div class="avatar">M</div>
-      <div>
-        <b>MIGO Team</b>
-        <p>Добро пожаловать в MIGO!</p>
-      </div>
-    </div>
-  </main>
+        <div class="demo-note">
+          <span class="note-icon" aria-hidden="true">✦</span>
+          <span><strong>Демонстрационный режим</strong><small>Сообщения пока не отправляются</small></span>
+        </div>
+      </section>
 
-  <nav>
-    <span class="active">💬<small>Чаты</small></span>
-    <span>📞<small>Звонки</small></span>
-    <span>👥<small>Друзья</small></span>
-    <span>👤<small>Профиль</small></span>
-  </nav>
+      <section class="screen hidden" id="screen-calls" data-screen="calls" aria-labelledby="calls-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">БУДЬ НА СВЯЗИ</p>
+            <h1 id="calls-title">Звонки</h1>
+          </div>
+          <button class="icon-button compose-button demo-action" type="button" aria-label="Новый звонок" title="Новый звонок" data-demo="Новый звонок">
+            <span aria-hidden="true">＋</span>
+          </button>
+        </div>
+        <div class="section-caption"><span>НЕДАВНИЕ</span><span>Демо-история</span></div>
+        <div class="card-list">
+          <button class="list-row demo-action" type="button" data-demo="Повторный звонок">
+            <span class="avatar avatar-blue">А</span>
+            <span class="row-copy"><strong>Александр</strong><small>Исходящий · аудио</small></span>
+            <span class="row-trailing"><time>Сегодня, 12:20</time><span class="call-icon" aria-hidden="true">↗</span></span>
+          </button>
+          <button class="list-row demo-action" type="button" data-demo="Повторный звонок">
+            <span class="avatar avatar-violet">M</span>
+            <span class="row-copy"><strong>MIGO Team</strong><small>Пропущенный · видео</small></span>
+            <span class="row-trailing"><time>Вчера</time><span class="call-icon missed" aria-hidden="true">↙</span></span>
+          </button>
+        </div>
+        <div class="info-panel">
+          <span class="panel-symbol" aria-hidden="true">◉</span>
+          <strong>Звонки пока недоступны</strong>
+          <p>Для настоящих аудио- и видеозвонков нужны сервер и WebRTC. История выше — пример интерфейса.</p>
+        </div>
+      </section>
 
+      <section class="screen hidden" id="screen-profile" data-screen="profile" aria-labelledby="profile-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p>
+            <h1 id="profile-title">Профиль</h1>
+          </div>
+          <button class="icon-button demo-action" type="button" aria-label="Редактировать профиль" title="Редактировать профиль" data-demo="Редактирование профиля">
+            <span aria-hidden="true">✎</span>
+          </button>
+        </div>
+        <div class="profile-card">
+          <span class="profile-avatar">M</span>
+          <h2>Пользователь MIGO</h2>
+          <p>Демонстрационный профиль</p>
+          <span class="profile-status"><i></i> Рад знакомству</span>
+        </div>
+        <div class="section-caption"><span>МОЁ В MIGO</span></div>
+        <div class="card-list">
+          <button class="list-row demo-action" type="button" data-demo="Коллекция MIGO">
+            <span class="row-icon gift-icon" aria-hidden="true">✧</span>
+            <span class="row-copy"><strong>Моя коллекция</strong><small>Подарки и цифровые предметы</small></span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="list-row demo-action" type="button" data-demo="Список друзей">
+            <span class="row-icon friends-icon" aria-hidden="true">♧</span>
+            <span class="row-copy"><strong>Друзья</strong><small>Поиск и управление контактами</small></span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="list-row demo-action" type="button" data-demo="Баланс MIGO Stars">
+            <span class="row-icon stars-icon" aria-hidden="true">✦</span>
+            <span class="row-copy"><strong>MIGO Stars</strong><small>Тестовая валюта пока не подключена</small></span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="screen hidden" id="screen-settings" data-screen="settings" aria-labelledby="settings-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">ПОД ТВОИМ КОНТРОЛЕМ</p>
+            <h1 id="settings-title">Настройки</h1>
+          </div>
+        </div>
+        <div class="settings-group">
+          <p class="group-title">АККАУНТ</p>
+          <div class="card-list">
+            <button class="list-row demo-action" type="button" data-demo="Настройки аккаунта">
+              <span class="row-icon account-icon" aria-hidden="true">◎</span>
+              <span class="row-copy"><strong>Аккаунт</strong><small>Личные данные и MIGO ID</small></span>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="list-row demo-action" type="button" data-demo="Настройки конфиденциальности">
+              <span class="row-icon privacy-icon" aria-hidden="true">◈</span>
+              <span class="row-copy"><strong>Конфиденциальность</strong><small>Кто может связаться с тобой</small></span>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="list-row demo-action" type="button" data-demo="Настройки безопасности">
+              <span class="row-icon security-icon" aria-hidden="true">⌑</span>
+              <span class="row-copy"><strong>Безопасность</strong><small>Защита аккаунта</small></span>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <p class="group-title">ПРИЛОЖЕНИЕ</p>
+          <div class="card-list">
+            <button class="list-row demo-action" type="button" data-demo="Настройки уведомлений">
+              <span class="row-icon notifications-icon" aria-hidden="true">♢</span>
+              <span class="row-copy"><strong>Уведомления</strong><small>Сообщения, звонки и звуки</small></span>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="list-row demo-action" type="button" data-demo="Внешний вид">
+              <span class="row-icon appearance-icon" aria-hidden="true">◐</span>
+              <span class="row-copy"><strong>Внешний вид</strong><small>Тёмная тема включена</small></span>
+              <span class="theme-indicator">OLED</span>
+            </button>
+            <button class="list-row demo-action" type="button" data-demo="Язык приложения">
+              <span class="row-icon language-icon" aria-hidden="true">文</span>
+              <span class="row-copy"><strong>Язык</strong><small>Русский</small></span>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="list-row demo-action" type="button" data-demo="Помощь и информация">
+              <span class="row-icon help-icon" aria-hidden="true">?</span>
+              <span class="row-copy"><strong>Помощь и о приложении</strong><small>MIGO · демоверсия</small></span>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </div>
+        <p class="settings-footnote">Демонстрационный интерфейс · данные аккаунта не подключены</p>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Основная навигация">
+      <button class="nav-item" type="button" data-tab="settings" aria-label="Настройки">
+        <span class="nav-icon" aria-hidden="true">⚙</span><span>Настройки</span>
+      </button>
+      <button class="nav-item" type="button" data-tab="calls" aria-label="Звонки">
+        <span class="nav-icon" aria-hidden="true">☎</span><span>Звонки</span>
+      </button>
+      <button class="nav-item active" type="button" data-tab="chats" aria-label="Чаты" aria-current="page">
+        <span class="nav-icon" aria-hidden="true">▤</span><span>Чаты</span>
+      </button>
+      <button class="nav-item" type="button" data-tab="profile" aria-label="Профиль">
+        <span class="nav-icon" aria-hidden="true">◉</span><span>Профиль</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
   <script src="./app.js"></script>
 </body>
 </html>
