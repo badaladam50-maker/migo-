@@ -239,6 +239,9 @@ document.querySelector("#voice-message").addEventListener("click", () => {
 document.querySelector("#new-chat").addEventListener("click", () => {
   openSecondaryScreen("screen-new-chat", "Новое сообщение");
 });
+document.querySelector("#new-chat").addEventListener("pointerup", (event) => {
+  openSecondaryScreen("screen-new-chat", "Новое сообщение");
+});
 
 document.querySelector("#new-chat-back").addEventListener("click", () => openTab("chats"));
 
