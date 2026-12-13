@@ -7,7 +7,7 @@
   <meta name="description" content="MIGO — демонстрационный интерфейс мессенджера.">
   <title>MIGO — Чаты</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=9">
+  <link rel="stylesheet" href="./style.css?v=10">
 </head>
 <body>
   <div class="app-shell">
@@ -160,10 +160,10 @@
             <small id="conversation-status">В сети · демо</small>
           </span>
           <div class="conversation-actions">
-            <button class="conversation-action demo-action" type="button" aria-label="Голосовой звонок" title="Голосовой звонок" data-demo="Голосовой звонок">
+            <button class="conversation-action" id="conversation-audio-call" type="button" aria-label="Демо голосовой звонок" title="Демо голосовой звонок">
               <span aria-hidden="true">☎</span>
             </button>
-            <button class="conversation-action demo-action" type="button" aria-label="Видеозвонок" title="Видеозвонок" data-demo="Видеозвонок">
+            <button class="conversation-action" id="conversation-video-call" type="button" aria-label="Демо видеозвонок" title="Демо видеозвонок">
               <span aria-hidden="true">▣</span>
             </button>
             <button class="conversation-action demo-action" type="button" aria-label="Действия с чатом" title="Действия с чатом" data-demo="Действия с чатом">
@@ -247,8 +247,8 @@
         </div>
         <div class="friend-action-grid">
           <button class="friend-action-button" id="friend-message" type="button"><span aria-hidden="true">▤</span><small>Написать</small></button>
-          <button class="friend-action-button demo-action" type="button" data-demo="Голосовой звонок"><span aria-hidden="true">☎</span><small>Позвонить</small></button>
-          <button class="friend-action-button demo-action" type="button" data-demo="Видеозвонок"><span aria-hidden="true">▣</span><small>Видео</small></button>
+          <button class="friend-action-button" id="friend-audio-call" type="button"><span aria-hidden="true">☎</span><small>Позвонить</small></button>
+          <button class="friend-action-button" id="friend-video-call" type="button"><span aria-hidden="true">▣</span><small>Видео</small></button>
         </div>
         <div class="friend-profile-options">
           <button class="list-row demo-action" type="button" data-demo="Подарки друга">
@@ -269,18 +269,18 @@
             <p class="eyebrow">БУДЬ НА СВЯЗИ</p>
             <h1 id="calls-title">Звонки</h1>
           </div>
-          <button class="icon-button compose-button demo-action" type="button" aria-label="Новый звонок" title="Новый звонок" data-demo="Новый звонок">
+          <button class="icon-button compose-button" id="new-call" type="button" aria-label="Новый звонок" title="Новый звонок">
             <span aria-hidden="true">＋</span>
           </button>
         </div>
         <div class="section-caption"><span>НЕДАВНИЕ</span><span>Демо-история</span></div>
         <div class="card-list">
-          <button class="list-row demo-action" type="button" data-demo="Повторный звонок">
+          <button class="list-row call-history-row" type="button" data-call-name="Александр" data-call-initial="А" data-call-avatar="avatar-blue" data-call-type="audio">
             <span class="avatar avatar-blue">А</span>
             <span class="row-copy"><strong>Александр</strong><small>Исходящий · аудио</small></span>
             <span class="row-trailing"><time>Сегодня, 12:20</time><span class="call-icon" aria-hidden="true">↗</span></span>
           </button>
-          <button class="list-row demo-action" type="button" data-demo="Повторный звонок">
+          <button class="list-row call-history-row" type="button" data-call-name="MIGO Team" data-call-initial="M" data-call-avatar="avatar-violet" data-call-type="video">
             <span class="avatar avatar-violet">M</span>
             <span class="row-copy"><strong>MIGO Team</strong><small>Пропущенный · видео</small></span>
             <span class="row-trailing"><time>Вчера</time><span class="call-icon missed" aria-hidden="true">↙</span></span>
@@ -291,6 +291,93 @@
           <strong>Звонки пока недоступны</strong>
           <p>Для настоящих аудио- и видеозвонков нужны сервер и WebRTC. История выше — пример интерфейса.</p>
         </div>
+      </section>
+
+      <section class="screen hidden" id="screen-call-picker" data-screen="call-picker" aria-labelledby="call-picker-title">
+        <header class="secondary-header">
+          <button class="back-button" id="call-picker-back" type="button" aria-label="Назад к звонкам">‹</button>
+          <h1 id="call-picker-title">Новый звонок</h1>
+        </header>
+        <div class="call-demo-banner">
+          <strong>Демонстрационный режим</strong>
+          <span>Реальные звонки требуют сервера и WebRTC</span>
+        </div>
+        <label class="search-field friend-search" for="call-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="call-search" type="search" placeholder="Найти контакт" autocomplete="off">
+        </label>
+        <div class="section-caption"><span>ВЫБЕРИ КОНТАКТ</span></div>
+        <div class="call-contact-list" id="call-contact-list">
+          <button class="call-contact-row" type="button" data-call-contact="Александр" data-call-initial="А" data-call-avatar="avatar-blue" aria-pressed="false">
+            <span class="avatar avatar-blue">А</span>
+            <span class="row-copy"><strong>Александр</strong><small>@alexander_migo</small></span>
+            <span class="online-dot" aria-label="В сети"></span>
+          </button>
+          <button class="call-contact-row" type="button" data-call-contact="Мария" data-call-initial="М" data-call-avatar="avatar-pink" aria-pressed="false">
+            <span class="avatar avatar-pink">М</span>
+            <span class="row-copy"><strong>Мария</strong><small>@maria_migo</small></span>
+            <span class="online-dot" aria-label="В сети"></span>
+          </button>
+          <button class="call-contact-row" type="button" data-call-contact="Даниил" data-call-initial="Д" data-call-avatar="avatar-green" aria-pressed="false">
+            <span class="avatar avatar-green">Д</span>
+            <span class="row-copy"><strong>Даниил</strong><small>@danil_migo</small></span>
+          </button>
+        </div>
+        <div class="call-choice-card" id="call-choice-card">
+          <span class="call-choice-name" id="call-choice-name">Сначала выбери контакт</span>
+          <div class="call-choice-actions">
+            <button id="start-audio-demo" type="button" disabled><span aria-hidden="true">☎</span> Аудио</button>
+            <button id="start-video-demo" type="button" disabled><span aria-hidden="true">▣</span> Видео</button>
+          </div>
+        </div>
+        <div class="empty-state hidden" id="empty-call-contacts">
+          <strong>Контакт не найден</strong>
+          <span>Попробуй другое имя</span>
+        </div>
+      </section>
+
+      <section class="screen hidden call-demo-screen" id="screen-call-demo" data-screen="call-demo" aria-labelledby="call-demo-title">
+        <header class="call-demo-header">
+          <button class="back-button" id="call-demo-back" type="button" aria-label="Закрыть демо-звонок">‹</button>
+          <h1 id="call-demo-title">Демо-звонок</h1>
+          <span class="demo-label">ДЕМО</span>
+        </header>
+        <div class="call-demo-warning">
+          <strong>Это только макет</strong>
+          <span>Собеседник не вызывается. Камера и микрофон не используются.</span>
+        </div>
+        <div class="call-demo-stage" id="call-demo-stage" data-mode="audio">
+          <div class="remote-video-placeholder">
+            <span class="video-placeholder-icon" aria-hidden="true">▣</span>
+            <strong>Видео недоступно</strong>
+            <small>WebRTC ещё не подключён</small>
+          </div>
+          <div class="self-video-placeholder">
+            <span aria-hidden="true">◉</span>
+            <small>Предпросмотр выключен</small>
+          </div>
+          <div class="call-person">
+            <span class="avatar call-large-avatar avatar-blue" id="call-demo-avatar">А</span>
+            <h2 id="call-demo-contact">Александр</h2>
+            <p id="call-demo-status">Соединение недоступно</p>
+            <span class="call-local-state" id="call-local-state">Демо-экран · звонок не начат</span>
+          </div>
+        </div>
+        <div class="call-controls" id="call-controls">
+          <button class="call-control" id="toggle-mic" type="button" aria-pressed="false">
+            <span aria-hidden="true">🎙</span><small>Микрофон</small>
+          </button>
+          <button class="call-control" id="toggle-speaker" type="button" aria-pressed="false">
+            <span aria-hidden="true">⌁</span><small>Громкая связь</small>
+          </button>
+          <button class="call-control video-only-control" id="toggle-camera" type="button" aria-pressed="false">
+            <span aria-hidden="true">▣</span><small>Камера</small>
+          </button>
+          <button class="call-control video-only-control" id="flip-camera" type="button">
+            <span aria-hidden="true">↻</span><small>Сменить камеру</small>
+          </button>
+        </div>
+        <button class="end-call-button" id="end-demo-call" type="button"><span aria-hidden="true">×</span> Закрыть демо</button>
       </section>
 
       <section class="screen hidden" id="screen-profile" data-screen="profile" aria-labelledby="profile-title">
@@ -402,6 +489,6 @@
   </div>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-  <script src="./app.js?v=9"></script>
+  <script src="./app.js?v=10"></script>
 </body>
 </html>

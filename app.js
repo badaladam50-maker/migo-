@@ -40,6 +40,7 @@ function showToast(message) {
 function openTab(tabName) {
   document.body.classList.remove("in-conversation");
   document.body.classList.remove("secondary-screen");
+  document.body.classList.remove("in-call-demo");
   navButtons.forEach((button) => {
     const isActive = button.dataset.tab === tabName;
     button.classList.toggle("active", isActive);
@@ -133,6 +134,7 @@ function sendDemoMessage(event) {
 
 function openSecondaryScreen(screenId, title) {
   document.body.classList.remove("in-conversation");
+  document.body.classList.remove("in-call-demo");
   document.body.classList.add("secondary-screen");
   screens.forEach((screen) => {
     screen.classList.toggle("hidden", screen.id !== screenId);
@@ -184,12 +186,163 @@ function ensureChatRow(friendRow) {
   return chatRow;
 }
 
+let selectedCallContact = null;
+
+function startDemoCall(contact, mode) {
+  const callScreen = document.querySelector("#screen-call-demo");
+  const avatar = document.querySelector("#call-demo-avatar");
+  selectedCallContact = contact;
+  callScreen.dataset.mode = mode;
+  document.querySelector("#call-demo-stage").dataset.mode = mode;
+  document.querySelector("#call-demo-title").textContent =
+    mode === "video" ? "Демо-видеозвонок" : "Демо-аудиозвонок";
+  document.querySelector("#call-demo-contact").textContent = contact.name;
+  avatar.className = `avatar call-large-avatar ${contact.avatar}`;
+  avatar.textContent = contact.initial;
+  document.querySelector("#call-demo-status").textContent = "Соединение недоступно";
+  document.querySelector("#call-local-state").textContent = "Демо-экран · звонок не начат";
+  document.querySelectorAll(".call-control").forEach((button) => {
+    button.setAttribute("aria-pressed", "false");
+  });
+  document.querySelector("#toggle-mic small").textContent = "Микрофон";
+  document.querySelector("#toggle-speaker small").textContent = "Громкая связь";
+  document.querySelector("#toggle-camera small").textContent = "Камера";
+  document.querySelector(".self-video-placeholder small").textContent = "Предпросмотр выключен";
+  screens.forEach((screen) => screen.classList.toggle("hidden", screen !== callScreen));
+  document.body.classList.remove("secondary-screen", "in-conversation");
+  document.body.classList.add("in-call-demo");
+  document.title = `MIGO — ${document.querySelector("#call-demo-title").textContent}`;
+  window.scrollTo({ top: 0 });
+}
+
+function currentConversationContact() {
+  const avatar = document.querySelector("#conversation-avatar");
+  const colorClass = [...avatar.classList].find((className) => className.startsWith("avatar-")) || "avatar-blue";
+  return {
+    name: document.querySelector("#conversation-name").textContent,
+    initial: avatar.textContent,
+    avatar: colorClass,
+  };
+}
+
 navButtons.forEach((button) => {
   button.addEventListener("click", () => openTab(button.dataset.tab));
 });
 
 chatRows.forEach((row) => {
   row.addEventListener("click", () => openConversation(row));
+});
+
+document.querySelector("#new-call").addEventListener("click", () => {
+  selectedCallContact = null;
+  document.querySelectorAll(".call-contact-row").forEach((row) => {
+    row.setAttribute("aria-pressed", "false");
+  });
+  document.querySelector("#call-choice-name").textContent = "Сначала выбери контакт";
+  document.querySelector("#start-audio-demo").disabled = true;
+  document.querySelector("#start-video-demo").disabled = true;
+  document.querySelector("#call-search").value = "";
+  document.querySelectorAll(".call-contact-row").forEach((row) => row.classList.remove("hidden"));
+  document.querySelector("#empty-call-contacts").classList.add("hidden");
+  openSecondaryScreen("screen-call-picker", "Новый звонок");
+});
+
+document.querySelector("#call-picker-back").addEventListener("click", () => openTab("calls"));
+
+document.querySelectorAll(".call-contact-row").forEach((row) => {
+  row.addEventListener("click", () => {
+    document.querySelectorAll(".call-contact-row").forEach((item) => {
+      item.setAttribute("aria-pressed", String(item === row));
+    });
+    selectedCallContact = {
+      name: row.dataset.callContact,
+      initial: row.dataset.callInitial,
+      avatar: row.dataset.callAvatar,
+    };
+    document.querySelector("#call-choice-name").textContent = selectedCallContact.name;
+    document.querySelector("#start-audio-demo").disabled = false;
+    document.querySelector("#start-video-demo").disabled = false;
+  });
+});
+
+document.querySelector("#call-search").addEventListener("input", () => {
+  const query = document.querySelector("#call-search").value.trim().toLocaleLowerCase("ru");
+  let visibleCount = 0;
+  document.querySelectorAll(".call-contact-row").forEach((row) => {
+    const matches = row.textContent.toLocaleLowerCase("ru").includes(query);
+    row.classList.toggle("hidden", !matches);
+    if (matches) visibleCount += 1;
+  });
+  document.querySelector("#empty-call-contacts").classList.toggle("hidden", visibleCount > 0);
+});
+
+document.querySelector("#start-audio-demo").addEventListener("click", () => {
+  if (selectedCallContact) startDemoCall(selectedCallContact, "audio");
+});
+
+document.querySelector("#start-video-demo").addEventListener("click", () => {
+  if (selectedCallContact) startDemoCall(selectedCallContact, "video");
+});
+
+document.querySelectorAll(".call-history-row").forEach((row) => {
+  row.addEventListener("click", () => startDemoCall({
+    name: row.dataset.callName,
+    initial: row.dataset.callInitial,
+    avatar: row.dataset.callAvatar,
+  }, row.dataset.callType));
+});
+
+document.querySelector("#call-demo-back").addEventListener("click", () => openTab("calls"));
+document.querySelector("#end-demo-call").addEventListener("click", () => openTab("calls"));
+
+document.querySelectorAll("#toggle-mic, #toggle-speaker, #toggle-camera").forEach((button) => {
+  button.addEventListener("click", () => {
+    const isEnabled = button.getAttribute("aria-pressed") !== "true";
+    button.setAttribute("aria-pressed", String(isEnabled));
+    if (button.id === "toggle-mic") {
+      document.querySelector("#toggle-mic small").textContent = isEnabled ? "Микрофон выкл." : "Микрофон";
+      document.querySelector("#call-local-state").textContent =
+        isEnabled ? "Микрофон выкл. · только макет" : "Демо-экран · звонок не начат";
+    } else if (button.id === "toggle-speaker") {
+      document.querySelector("#toggle-speaker small").textContent = isEnabled ? "Громкая связь вкл." : "Громкая связь";
+    } else {
+      document.querySelector("#toggle-camera small").textContent = isEnabled ? "Камера выкл." : "Камера";
+      document.querySelector(".self-video-placeholder small").textContent =
+        isEnabled ? "Камера выключена" : "Предпросмотр выключен";
+    }
+  });
+});
+
+document.querySelector("#flip-camera").addEventListener("click", () => {
+  const currentLabel = document.querySelector("#flip-camera small");
+  currentLabel.textContent = currentLabel.textContent === "Сменить камеру" ? "Камера: задняя" : "Сменить камеру";
+  document.querySelector(".self-video-placeholder small").textContent = "Переключение камеры · демо";
+});
+
+document.querySelector("#friend-audio-call").addEventListener("click", () => {
+  if (!activeFriendRow) return;
+  startDemoCall({
+    name: activeFriendRow.dataset.friendName,
+    initial: activeFriendRow.dataset.friendInitial,
+    avatar: activeFriendRow.dataset.friendAvatar,
+  }, "audio");
+});
+
+document.querySelector("#friend-video-call").addEventListener("click", () => {
+  if (!activeFriendRow) return;
+  startDemoCall({
+    name: activeFriendRow.dataset.friendName,
+    initial: activeFriendRow.dataset.friendInitial,
+    avatar: activeFriendRow.dataset.friendAvatar,
+  }, "video");
+});
+
+document.querySelector("#conversation-audio-call").addEventListener("click", () => {
+  startDemoCall(currentConversationContact(), "audio");
+});
+
+document.querySelector("#conversation-video-call").addEventListener("click", () => {
+  startDemoCall(currentConversationContact(), "video");
 });
 
 document.querySelector("#search-toggle").addEventListener("click", () => {
