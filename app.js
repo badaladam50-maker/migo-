@@ -1607,4 +1607,6 @@ document.querySelector(".brand").addEventListener("click", (event) => {
   openTab("chats");
 });
 
-console.log("MIGO: демонстрационный интерфейс запущен.");
+console.log("MIGO: демонстрационный интерфейс запущен.");document.querySelector("#reply-preview-cancel")?.addEventListener("click", () => {
+  if (typeof setReplyTarget === "function") setReplyTarget(null);
+});
